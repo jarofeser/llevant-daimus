@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Llevant: Daimús en mundo abierto</title>
+<meta name="claude:search" content="Juego 3D de mundo abierto para móvil y ordenador ambientado en las calles reales de Daimús (Valencia). Se recorre a pie y en coche, con encargos, carreras, taxi, patrullas, tráfico, peatones, playa, radio y ciclo de día y noche. Estética mediterránea en azul y naranja. Sandbox de conducción y exploración.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#123a5c;--ink:#1c2b36;--tile:#fffaf0;--or:#e8740c;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f4a66;color:var(--tile);font:500 16px/1.4 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load,#menu,#set,#map,#fade{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s}
+#load,#menu.on,#set.on,#map.on,#fade.on{visibility:visible;opacity:1}#load.off{visibility:hidden;opacity:0}
+#load{background:#0f4a66;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;z-index:9}
+h1{font:400 clamp(58px,17vmin,128px)/.92 Shrikhand,Georgia,serif;margin:0;color:var(--tile)}
+#bar{width:min(300px,70vw);height:8px;border-radius:8px;background:#0a3247;margin:auto;overflow:hidden}#fill{height:100%;width:6%;background:var(--or);transition:width .3s}
+#fade{background:#081c28;z-index:8;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Vista 3D del juego"></canvas>
+<div id="load"><h1>Llevant</h1><div id="loadt" role="status">Cargando el mapa de Daimús…</div><div id="bar"><div id="fill"></div></div></div>
+
+<style>
+#menu{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:calc(24px + var(--t)) calc(26px + var(--r)) calc(30px + var(--b)) calc(26px + var(--l));background:linear-gradient(0deg,rgba(9,40,58,.86),rgba(9,40,58,.25) 62%,rgba(9,40,58,0))}
+#menu p{margin:0;max-width:44ch;font-size:17px}#cont{background:var(--or);color:#fff;font-weight:700;font-size:19px;padding:15px 30px;border-radius:14px;box-shadow:0 5px 0 #a34d02}#cont:active{transform:translateY(4px);box-shadow:0 1px 0 #a34d02}
+#menu small{font-size:13px;opacity:.85;max-width:62ch}#menu a{color:inherit}
+.kb{font-size:14px;opacity:.92}.touch .kb{display:none}
+@media(max-height:430px){#menu{gap:9px;padding-bottom:calc(16px + var(--b))}#menu p{font-size:15px;max-width:70ch}h1{font-size:54px}}
+</style>
+<section id="menu"><h1>Llevant</h1><p>El viento se ha llevado la receta de la tía Empar por todo Daimús. Recórrelo a pie o en coche y tráela de vuelta.</p>
+<button id="cont">Salir a la calle</button>
+<div class="kb">WASD o flechas para moverte · ratón para mirar · F coche · E acción · Mayús correr · M mapa · R radio</div>
+<small>Juego original. Calles, urbanizaciones y locales a partir de datos de <a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a>. Las alturas, fachadas y parte de las casas son una recreación. Personajes e historia ficticios, sin relación con los negocios del lugar.</small></section>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;visibility:hidden}#hud.on{visibility:visible}#hud button{pointer-events:auto}
+#mini{position:absolute;left:calc(12px + var(--l));top:calc(12px + var(--t));width:118px;height:118px;border-radius:26px;padding:0;overflow:hidden;background:#4fa9c9;border:4px solid var(--tile);box-shadow:0 3px 0 rgba(18,58,92,.55)}#mc{width:100%;height:100%;display:block}
+#street{position:absolute;left:calc(12px + var(--l));top:calc(138px + var(--t));background:#23549c;border:2px solid #fff;border-radius:7px;padding:3px 9px;font-size:13px;font-weight:700;color:#fff;max-width:190px;line-height:1.2}
+#top{position:absolute;right:calc(12px + var(--r));top:calc(12px + var(--t));text-align:right;text-shadow:0 1px 4px rgba(5,30,45,.75)}
+#top>div{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+#cash{font-weight:700;font-size:23px}#clk{font-size:15px}#cash.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.28);color:#ffd27a}}
+#bmenu{width:44px;height:44px;border-radius:13px;background:rgba(18,58,92,.82);display:grid;place-items:center}
+#ew{width:104px;height:8px;border-radius:6px;background:rgba(8,30,44,.6);overflow:hidden;margin:7px 0 0 auto}#en{height:100%;background:#7ec46a}.car #en{background:#ffb03a}
+#pat{opacity:0;transition:opacity .3s;margin-top:7px;gap:5px!important}#pat svg{width:27px;height:22px}#pat path{fill:rgba(255,250,240,.35)}#pat .on path{fill:#5fb0ff;animation:bl .6s infinite alternate}@keyframes bl{to{fill:#fff}}
+#mid{position:absolute;left:50%;top:calc(12px + var(--t));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(420px,calc(100vw - 300px));text-align:center}
+#obj,#tim{display:none}#obj.on{display:block;background:rgba(18,58,92,.85);border-radius:11px;padding:7px 13px;font-size:14px;line-height:1.25}#tim.on{display:block;font-weight:700;font-size:25px;text-shadow:0 1px 5px rgba(5,30,45,.8);font-variant-numeric:tabular-nums}#tim.hot{color:#ff9a6a}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-12px);opacity:0;transition:.3s;text-align:center;width:min(480px,90vw);text-shadow:0 2px 10px rgba(5,30,45,.9),0 0 3px rgba(5,30,45,.7)}#toast.on{opacity:1;transform:translate(-50%,0)}#ta{font:400 30px/1.1 Shrikhand,Georgia,serif}#tb{font-size:16px;margin-top:5px}
+#dlg{pointer-events:auto;position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));background:var(--tile);color:var(--ink);border-radius:18px;border-bottom:8px solid var(--or);padding:14px 18px;text-align:left;display:none;z-index:3}#dlg.on{display:block}#dn{font-weight:700;color:#a34d02;display:block}#dt{display:block;font-weight:400;font-size:17px;margin:2px 0 6px}#dlg i{font-style:normal;font-size:14px;color:#23549c;font-weight:700}
+#spd{display:none;position:absolute;left:50%;bottom:calc(16px + var(--b));transform:translateX(-50%);text-align:center;text-shadow:0 1px 5px rgba(5,30,45,.8)}.drv #spd{display:block}#kmh{font-weight:700;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}#spd small{font-size:13px;display:block}
+#tip{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font-weight:700;text-shadow:0 1px 5px rgba(5,30,45,.9)}
+.t{display:none}.touch .t{display:block}
+#joy{pointer-events:auto;touch-action:none;position:absolute;left:calc(18px + var(--l));bottom:calc(24px + var(--b));width:136px;height:136px;border-radius:50%;background:rgba(255,250,240,.17);border:3px solid rgba(255,250,240,.5)}#nub{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,250,240,.88);box-shadow:0 3px 0 rgba(18,58,92,.4)}
+.pad{position:absolute;right:calc(16px + var(--r));bottom:calc(22px + var(--b));width:190px;height:210px}
+.pad button{position:absolute;border-radius:50%;background:rgba(18,58,92,.72);border:3px solid rgba(255,250,240,.7);font-weight:700;font-size:14px;width:66px;height:66px;padding:0;touch-action:none;line-height:1.1}.pad button.dn,.pad button:active{background:var(--or)}
+#pcar{display:none!important}.touch.drv #pcar{display:block!important}.drv #pfoot{display:none!important}
+#bgas{right:0;bottom:0;width:92px!important;height:92px!important;border-radius:28px!important;background:rgba(232,116,12,.85)!important;font-size:16px!important}#bbrk{right:102px;bottom:0;width:76px!important;height:76px!important;border-radius:24px!important}#bhand{right:102px;bottom:88px}#bout{right:12px;bottom:104px}#bhorn{right:0;bottom:180px;width:54px!important;height:54px!important;font-size:13px!important}#bradio{right:104px;bottom:164px;width:54px!important;height:54px!important;font-size:13px!important}
+#brun{right:0;bottom:0;width:84px!important;height:84px!important}#bjump{right:94px;bottom:4px}
+#ctx{position:absolute;right:calc(16px + var(--r));bottom:calc(124px + var(--b));display:flex;flex-direction:column;gap:10px;align-items:flex-end}.drv #ctx{display:none}#ctx button{background:var(--or);border-radius:16px;min-height:54px;padding:0 20px;font-weight:700;font-size:17px;box-shadow:0 4px 0 #a34d02}
+@media(max-width:560px){#mid{left:calc(12px + var(--l));transform:none;top:calc(170px + var(--t));align-items:flex-start;text-align:left;width:min(250px,62vw)}#toast{top:36%}#spd{bottom:calc(248px + var(--b));left:calc(18px + var(--l));transform:none;text-align:left}#mini{width:106px;height:106px}#street{top:calc(126px + var(--t))}}
+@media(max-height:430px){#mini{width:92px;height:92px}#street{top:calc(110px + var(--t))}.pad{transform:scale(.9);transform-origin:100% 100%}#joy{transform:scale(.9);transform-origin:0 100%}#toast{top:26%}}
+</style>
+<div id="hud"><button id="mini" aria-label="Abrir el mapa"><canvas id="mc" width="236" height="236"></canvas></button><div id="street">Plaza Colón</div>
+<div id="top"><div><span><span id="cash">40 €</span><br><span id="clk"></span></span><button id="bmenu" aria-label="Pausa y ajustes"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="#fffaf0"/></svg></button></div><div id="ew"><div id="en"></div></div>
+<div id="pat" aria-label="Nivel de búsqueda"><svg id="p1" viewBox="0 0 27 22"><path d="M5 20h17v-3H5zM7 15a6.500 6.500 0 0 1 13 0zM12.500 1h2v5h-2zM2 5l1.500-1.500 3.500 3.500L5.500 8.500zM25 5l-1.500-1.500L20 7l1.500 1.500z"/></svg><svg id="p2" viewBox="0 0 27 22"><path d="M5 20h17v-3H5zM7 15a6.500 6.500 0 0 1 13 0zM12.500 1h2v5h-2zM2 5l1.500-1.500 3.500 3.500L5.500 8.500zM25 5l-1.500-1.500L20 7l1.500 1.500z"/></svg><svg id="p3" viewBox="0 0 27 22"><path d="M5 20h17v-3H5zM7 15a6.500 6.500 0 0 1 13 0zM12.500 1h2v5h-2zM2 5l1.500-1.500 3.500 3.500L5.500 8.500zM25 5l-1.500-1.500L20 7l1.500 1.500z"/></svg></div></div>
+<div id="mid"><div id="tim"></div><div id="obj"></div></div>
+<div id="toast" role="status"><div id="ta"></div><div id="tb"></div></div>
+<div id="spd"><div id="kmh">0</div><small>km/h · <span id="cn"></span></small></div><div id="tip"></div>
+<div id="joy" class="t"><div id="nub"></div></div>
+<div id="pfoot" class="pad t"><button id="bjump">Salto</button><button id="brun">Correr</button></div>
+<div id="pcar" class="pad t"><button id="bgas">Gas</button><button id="bbrk">Freno</button><button id="bhand">Mano</button><button id="bout">Bajar</button><button id="bhorn">Pito</button><button id="bradio">Radio</button></div>
+<div id="ctx"><button id="bact" style="display:none">Hablar</button><button id="bcar" style="display:none">Subir</button></div>
+<button id="dlg"><span id="dn"></span><span id="dt"></span><i>Continuar</i></button></div>
+
+<style>
+#map{background:#0f4a66;z-index:5;display:flex;flex-direction:column}#map header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + var(--t)) calc(16px + var(--r)) 10px calc(16px + var(--l))}#map b{font:400 26px/1 Shrikhand,serif}#map span{font-size:14px}
+#mapw{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}#big{display:block;width:1900px;touch-action:pan-x pan-y}
+.x{background:var(--or);border-radius:13px;min-height:44px;padding:0 18px;font-weight:700}
+#set{z-index:6;background:rgba(9,40,58,.8);display:grid;place-items:center;padding:16px;overflow:auto}#set>div{background:var(--tile);color:var(--ink);border-radius:22px;border-bottom:10px solid var(--or);padding:20px;width:min(380px,100%);display:grid;gap:9px}#set h2{font:400 32px/1 Shrikhand,serif;margin:0;color:var(--blue)}#set p{margin:0 0 4px;font-size:15px;font-weight:400}#set .o{background:#e9e2d2;border-radius:12px;min-height:46px;font-weight:500;text-align:left;padding:0 15px}#setx{color:#fff}
+</style>
+<section id="map"><header><div><b>Daimús</b><br><span>Toca una calle para marcar la ruta</span></div><button class="x" id="mapx">Cerrar</button></header><div id="mapw" class="scr"><canvas id="big"></canvas></div></section>
+<section id="set" class="scr"><div><h2>Pausa</h2><p id="stat"></p><button class="x" id="setx">Seguir jugando</button><button class="o" id="sq"></button><button class="o" id="sv"></button><button class="o" id="sh"></button><button class="o" id="sr">Volver a la plaza Colón</button><button class="o" id="swipe">Empezar de cero</button></div></section>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/world.js"></script><script src="js/actors.js"></script><script src="js/game.js"></script>
+</body></html>
