@@ -142,48 +142,48 @@ function charla(p) {
 function near(x, z) { var b = null, bd = 2.3; A.peds.forEach(function (p) { if (p === P || p === EMP || p.hide || p.star || p.fall > 0 || p.fear > 0 || p.swim || !(p.ai === 'walk' || p.ai === 'beach' || p.ai === 'club')) return; var d = Math.hypot(p.x - x, p.z - z); if (d < bd && Math.abs(p.y - P.y) < 1) { bd = d; b = p; } }); return b; }
 function starNear(x, z) { for (var i = 0; i < STARS.length; i++) { var p = STARS[i]; if (!(p.sw > 0) && Math.hypot(p.x - x, p.z - z) < 2.8 && Math.abs(p.y - P.y) < 1) return p; } return null; }
 
-// Mari Tormenta: atiende La Última y sale corriendo a recibirte
+// Maricamala, personaje inventado: atiende La Última y sale corriendo a recibirte
 function mari(p) {
   G.who = p; p.cool = 45; p.run = false; function fin() { G.who = null; p.cool = 45; }
-  ask('Mari Tormenta', pick(['¡Cariñooo! ¡Por fin! Un traguito de la botella especial, que la he abierto para ti. ¿Y Javi? ¿Dónde está Javi?', '¡Ay, qué alegría verte! Toma, bebe, que es digestivo. Oye, ¿y Javi? ¿No ha venido Javi?', '¡Tú! ¡Ven aquí! Botella especial, invita la casa. ¿Has visto a Javi? Le tengo guardado un taburete desde agosto.']), [
+  ask('Maricamala', pick(['¡Cariñooo! ¡Por fin! Un traguito de la botella especial, que la he abierto para ti. ¿Y Javi? ¿Dónde está Javi?', '¡Ay, qué alegría verte! Toma, bebe, que es digestivo. Oye, ¿y Javi? ¿No ha venido Javi?', '¡Tú! ¡Ven aquí! Botella especial, invita la casa. ¿Has visto a Javi? Le tengo guardado un taburete desde agosto.']), [
     ['Venga, un trago', function () { G.who = null; p.cool = 60; poison(); }],
-    ['Javi no ha podido venir', function () { ask('Mari Tormenta', pick(['¿Otra vez? La semana pasada tenía médico, la otra se le había muerto el pez. Dile que ese pez lleva muerto tres veces.', 'Pues dile que le quiero y que me debe catorce euros. En ese orden no: al revés.', 'Javi siempre igual. Vino a por hielo en julio y aún lo estoy esperando. ¿Te pongo lo suyo a ti?']), [['Pónmelo', function () { G.who = null; p.cool = 60; poison(); }], ['Mejor otro día', function () { talk([['Mari Tormenta', 'Tú te lo pierdes, corazón. Y si ves a Javi, me lo traes de la oreja.']], fin); }]]); }],
-    ['No, gracias, que conduzco', function () { talk([['Mari Tormenta', 'Responsable y guapo, qué desperdicio. ¡Pues dame dos besos y tráeme a Javi!']], fin); }]
+    ['Javi no ha podido venir', function () { ask('Maricamala', pick(['¿Otra vez? La semana pasada tenía médico, la otra se le había muerto el pez. Dile que ese pez lleva muerto tres veces.', 'Pues dile que le quiero y que me debe catorce euros. En ese orden no: al revés.', 'Javi siempre igual. Vino a por hielo en julio y aún lo estoy esperando. ¿Te pongo lo suyo a ti?']), [['Pónmelo', function () { G.who = null; p.cool = 60; poison(); }], ['Mejor otro día', function () { talk([['Maricamala', 'Tú te lo pierdes, corazón. Y si ves a Javi, me lo traes de la oreja.']], fin); }]]); }],
+    ['No, gracias, que conduzco', function () { talk([['Maricamala', 'Responsable y guapo, qué desperdicio. ¡Pues dame dos besos y tráeme a Javi!']], fin); }]
   ]);
 }
-// El Capità Bufa: viejo buzo con bastón, de lengua larga y mano más larga
-var BUFA = ['¿Tú eres de putas o de gin-tonics? Yo gasté media herencia en las dos cosas. La otra media la malgasté.', 'En los ochenta me metí de todo. Ahora me meto en la cama a las nueve y también veo cosas.', '¿Nos vamos de farra? Conozco un puticlub buenísimo. Cerró en el noventa y cuatro, pero yo sigo teniendo mesa.', 'Me dijeron que las drogas me iban a dejar tonto. Se equivocaron: tonto ya venía de casa.', 'Cuarenta años buceando y lo más hondo que he bajado ha sido un after en Cullera.', 'El médico me ha quitado el tabaco, el alcohol y el puterío. Le he quitado yo a él el saludo.'];
+// El del oxígeno, personaje inventado: bastón, respirador, lengua larga y mano más larga
+var BUFA = ['¿Tú eres de putas o de gin-tonics? Yo gasté media herencia en las dos cosas. La otra media la malgasté.', 'En los ochenta me metí de todo. Ahora me meto en la cama a las nueve y también veo cosas.', '¿Nos vamos de farra? Conozco un puticlub buenísimo. Cerró en el noventa y cuatro, pero yo sigo teniendo mesa.', 'Me dijeron que las drogas me iban a dejar tonto. Se equivocaron: tonto ya venía de casa.', 'Cuarenta años trabajando y lo único que tengo cotizado son los afters de Cullera.', 'El médico me ha quitado el tabaco, el alcohol y el puterío. Le he quitado yo a él el saludo.'];
 function bufa(p) {
   G.who = p; function fin() { G.who = null; } function palo(prob, no) { return function () { if (Math.random() < prob) { G.who = null; p.sw = .75; } else ronda(no); }; }
-  function ronda(pre) { p.li = p.li === undefined ? Math.floor(Math.random() * BUFA.length) : (p.li + 1) % BUFA.length; ask('Capità Bufa', (pre ? pre + ' ' : '') + BUFA[p.li], [
-    [pick(['Cuente, cuente, capitán', 'Qué vida la suya']), palo(.15, pick(['Así me gusta, juventud con oído.', 'Tú sí que sabes.']))],
+  function ronda(pre) { p.li = p.li === undefined ? Math.floor(Math.random() * BUFA.length) : (p.li + 1) % BUFA.length; ask('El del oxígeno', (pre ? pre + ' ' : '') + BUFA[p.li], [
+    [pick(['Cuente, cuente, jefe', 'Qué vida la suya']), palo(.15, pick(['Así me gusta, juventud con oído.', 'Tú sí que sabes.']))],
     [pick(['¿A su edad? ¡Pero si no puede ni con el bastón!', 'Eso se lo está inventando']), palo(.65, pick(['Te libras porque me he quedado sin aire.', 'Repite eso, que no llevo el oído puesto.']))],
     [pick(['Eso no está bien, abuelo', 'Me voy, que me esperan']), palo(.4, pick(['¿Dónde vas? Si no he empezado.', 'Bah. Siéntate, que aún no has oído la buena.']))],
-    ['Adiós, capitán', function () { talk([['Capità Bufa', 'Eso, huye. Todos huís. ¡Y tráeme una cazalla!']], fin); }]
+    ['Adiós, jefe', function () { talk([['El del oxígeno', 'Eso, huye. Todos huís. ¡Y tráeme una cazalla!']], fin); }]
   ]); }
   ronda('');
 }
 function starInit() {
   var o = W.arena, q = o.at(2, -23.6), t = tex(canvas(128, 128, function (g) { g.translate(64, 66); g.beginPath(); for (var i = 0; i < 10; i++) { var a = i * .6283 - 1.5708, r = i % 2 ? 24 : 56; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#8a4b00'; g.stroke(); g.fillStyle = '#ffd23f'; g.fill(); }));
   function mk(e, f, n) { var p = A.newPed(e); p.star = f; p.nom = n; p.safe = p.keep = true; p.ai = 'star'; p.hx = p.x; p.hz = p.z; p.spr = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false })); p.spr.scale.set(.62, .62, 1); scene.add(p.spr); STARS.push(p); return p; }
-  var m = mk({ x: q[0], z: q[1], y: o.H1, h: Math.atan2(o.nx, o.nz), sc: 1.1, cSh: lin('#e0245e'), cPa: lin('#2a1a30'), cSk: lin('#e8b48f'), cHa: lin('#ffd23f') }, mari, 'Mari Tormenta'); m.acc = [['peluca', lin('#ffd23f')], ['falda', lin('#e0245e')], ['abanico']]; m.up = true;
-  var h = W.push(BUFA_AT[0], BUFA_AT[1], .8), c = mk({ x: h.x, z: h.z, h: 1, sc: .95, cSh: lin('#29435c'), cPa: lin('#3a3f45'), cSk: lin('#d39a72'), cHa: lin('#e6e4df') }, bufa, 'Capità Bufa'); c.acc = [['buzo'], ['baston']];
+  var m = mk({ x: q[0], z: q[1], y: o.H1, h: Math.atan2(o.nx, o.nz), sc: 1.1, cSh: lin('#e0245e'), cPa: lin('#2a1a30'), cSk: lin('#e8b48f'), cHa: lin('#ffd23f') }, mari, 'Maricamala'); m.acc = [['peluca', lin('#ffd23f')], ['falda', lin('#e0245e')], ['abanico']]; m.up = true;
+  var h = W.push(BUFA_AT[0], BUFA_AT[1], .8), c = mk({ x: h.x, z: h.z, h: 1, sc: .95, cSh: lin('#dfe3dc'), cPa: lin('#6b5a48'), cSk: lin('#d39a72'), cHa: lin('#e6e4df') }, bufa, 'El del oxígeno'); c.acc = [['oxigeno'], ['baston']];
 }
-var BUFA_AT = [-183, -345];
+var BUFA_AT = [-207.9, -226.4];
 function gente(dt, x, z) {
   if (G.talk && G.who) G.who.hold = .4; else if (!G.talk) G.who = null;
   STARS.forEach(function (p) {
     var dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); p.spr.position.set(p.x, p.y + 2.45 + Math.sin(G.t * 2.4) * .07, p.z); p.spr.visible = Math.hypot(x - p.x, z - p.z) < 130;
     if (p.up) {
       p.cool = Math.max(0, (p.cool || 0) - dt); var see = !A.pcar && P.y > 3 && d < 24 && !(G.die > 0) && !G.talk && !(p.cool > 0) && P.fall <= 0; p.arm = p.run ? 2.6 : .8 + Math.sin(G.t * 3) * .5;
-      if (see && !p.run) { p.run = true; toast('¡Que viene Mari Tormenta!', 'Y trae la botella', 2.4); Snd.ding(); } if (!see && d > 26 || P.y < 2) p.run = false;
+      if (see && !p.run) { p.run = true; toast('¡Que viene Maricamala!', 'Y trae la botella', 2.4); Snd.ding(); } if (!see && d > 26 || P.y < 2) p.run = false;
       var tx = p.run ? P.x : p.hx, tz = p.run ? P.z : p.hz, sp = p.run ? 5.6 : 1.5, D = Math.hypot(tx - p.x, tz - p.z), stop = p.run ? 1.4 : .3;
       if (p.run && D < 1.9 && !G.talk) { p.sp = 0; mari(p); return; }
       if (p.hold > 0) { p.hold -= dt; p.sp = 0; p.h += angDiff(to, p.h) * Math.min(1, dt * 8); return; }
       if (D > stop) { var a = Math.atan2(tx - p.x, tz - p.z), ox = p.x, oz = p.z; if (p.det > 0) { p.det -= dt; a += p.ds * 1.25; } p.h += angDiff(a, p.h) * Math.min(1, dt * 9); var k = W.pushY(p.x + Math.sin(a) * sp * dt, p.z + Math.cos(a) * sp * dt, .34, p.y); p.x = k.x; p.z = k.z; if (Math.hypot(p.x - ox, p.z - oz) < sp * dt * .4 && !(p.det > 0)) { p.det = .45; p.ds = Math.random() < .5 ? 1 : -1; } p.sp = sp; } else { p.sp = 0; if (d < 12 && P.y > 3) p.h += angDiff(to, p.h) * Math.min(1, dt * 5); }
     } else {
       p.sp = 0; p.y = W.height(p.x, p.z); if (d < 9) p.h += angDiff(to, p.h) * Math.min(1, dt * 4);
-      if (p.sw > 0) { var b = p.sw; p.sw -= dt; p.arm = p.sw > .3 ? 2.7 : Math.max(.2, 2.7 * p.sw / .3); if (b > .2 && p.sw <= .2 && d < 3.4 && P.fall <= 0) { G.energy = Math.max(0, G.energy - 18); P.fall = .15; P.ft = .9; P.kx = dx / (d || 1) * 3; P.kz = dz / (d || 1) * 3; shake = .3; Snd.crash(7); toast('¡Bastonazo!', '−18 de salud. ' + pick(['Por listo.', 'Y porque te tiene cariño.', 'El capitán no ha perdido puntería.']), 3); } } else p.arm = .12;
+      if (p.sw > 0) { var b = p.sw; p.sw -= dt; p.arm = p.sw > .3 ? 2.7 : Math.max(.2, 2.7 * p.sw / .3); if (b > .2 && p.sw <= .2 && d < 3.4 && P.fall <= 0) { G.energy = Math.max(0, G.energy - 18); P.fall = .15; P.ft = .9; P.kx = dx / (d || 1) * 3; P.kz = dz / (d || 1) * 3; shake = .3; Snd.crash(7); toast('¡Bastonazo!', '−18 de salud. ' + pick(['Por listo.', 'Y porque te tiene cariño.', 'Conserva la puntería.']), 3); } } else p.arm = .12;
     }
   });
 }
