@@ -16,7 +16,7 @@ function boot() {
   if (!renderer.capabilities.isWebGL2) return fatal('Este navegador es demasiado antiguo: hace falta WebGL 2 (iOS 15 o posterior, o un Chrome o Firefox actual).');
   var bad = function () { fatal('No se ha podido cargar el mapa. Recarga la página.'); }, got = 0;
   function pic(u) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { got++; $('fill').style.width = got * 4 + '%'; ok(im); }; im.onerror = no; im.src = u; }); }
-  fetch('map.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
+  fetch('map.json?v=4281958942').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
   window.addEventListener('resize', size); size();
 }
 function step(f) { $('loadt').textContent = 'Levantando Daimús…'; setTimeout(f, 40); }
