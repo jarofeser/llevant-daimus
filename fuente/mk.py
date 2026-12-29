@@ -222,3 +222,19 @@ P('site/js/game.js',[
  (".concat(STARS.filter(",".concat(RK.m.filter(function (m) { return Math.hypot(m.position.x - x, m.position.z - z) < 60; }).map(function (m) { return [m.position.x, m.position.z, '#2f7d45', 'R']; }), STARS.filter("),
  ("G.done = 0; G.pages = {}; save();","G.done = 0; G.pages = {}; G.calz = 0; save();"),
 ])
+
+# ===== undécima versión: modo foto y plaza reservada en Piles =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('foto.js').read()+"\n// ---------- patrullas ----------"),
+ ("makePages(); parkedInit();","makePages(); parkedInit(); fotoInit();"),
+ ("rkTick(dt, x, z); drunkTick(dt);","rkTick(dt, x, z); fotoTick(dt, x, z); drunkTick(dt);"),
+ ("if (G.pause) return; tick(dt);","if (G.pause) { if (FO.on) fotoFrame(); return; } tick(dt);"),
+ ("if (k === 'r') Snd.next();","if (k === 'r') Snd.next(); if (k === 'c') { fotoOn(); return; }"),
+ ("{ bigMap(false); closeMenu(); }","{ if (FO.on) { fotoOff(); return; } bigMap(false); closeMenu(); }"),
+])
+P('site/index.html',[
+ ('<button id="bmenu"','<button id="bfoto" aria-label="Modo foto"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M7 2h8l1.500 3H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3.500z" fill="#fffaf0"/><circle cx="11" cy="11" r="4" fill="#123a5c"/></svg></button><button id="bmenu"'),
+ ("#bmenu{width:44px;","#bmenu,#bfoto{width:44px;"),
+ ('<div id="fade"></div>','<section id="foto"><div id="fbar"><button id="fsal">Salir</button><button id="fpose">De pie</button><button id="fdisp" aria-label="Hacer la foto"></button><button id="fmas" aria-label="Acercar">+</button><button id="fmen" aria-label="Alejar">−</button></div><div id="fl"></div><div id="fver"><img id="fimg" alt="Tu foto"><div><button class="x" id="fgu">Guardar o compartir</button><button class="x" id="fotra">Otra foto</button></div></div></section><div id="fade"></div>'),
+ ("#set{z-index:6;","#foto{display:none}#foto.on{display:block;position:fixed;inset:0;z-index:5;pointer-events:none}#fbar{position:absolute;left:0;right:0;bottom:calc(20px + var(--b));display:flex;gap:9px;align-items:center;justify-content:center}#fbar button{pointer-events:auto;min-width:48px;height:48px;border-radius:14px;background:rgba(18,58,92,.85);color:var(--tile);font-weight:700;padding:0 13px;white-space:nowrap}#fbar #fdisp{width:68px;height:68px;flex:none;border-radius:50%;background:var(--tile);border:6px solid var(--or);padding:0}#fver{display:none}#fver.on{pointer-events:auto;position:absolute;inset:0;background:rgba(9,40,58,.93);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:calc(12px + var(--t)) 14px calc(14px + var(--b))}#fver>div{display:flex;gap:10px}#fimg{max-width:100%;min-height:0;flex:0 1 auto;max-height:calc(100% - 64px);object-fit:contain;-webkit-touch-callout:default}#fl{position:absolute;inset:0;background:#fff;opacity:0}#fl.on{animation:fl .35s}@keyframes fl{0%{opacity:.9}100%{opacity:0}}#set{z-index:6;"),
+])

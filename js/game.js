@@ -31,7 +31,7 @@ function ready() {
   P = A.player = A.newPed({ x: 26, z: 22, h: 2.4, sc: 1, safe: true, cSh: lin('#f08a24'), cPa: lin('#e9dfc8'), cSk: lin('#c98d63'), cHa: lin('#241812') }); P.vy = 0; starInit();
   var e = W.push(38, 4, .6); EMP = A.newPed({ x: e.x, z: e.z, h: 3.6, sc: .93, safe: true, cSh: lin('#2f6f9f'), cPa: lin('#3a3340'), cSk: lin('#dba884'), cHa: lin('#c9c5c0'), ai: 'race' });
   var g = new T.CylinderGeometry(2.4, 2.4, 9, 24, 1, true); MARK = new T.Mesh(g, new T.MeshBasicMaterial({ map: (function () { var t = tex(canvas(4, 64, function (g) { var q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = q; g.fillRect(0, 0, 4, 64); })); return t; })(), color: 0xff8a1f, transparent: true, side: T.DoubleSide, depthWrite: false, fog: false })); MARK.visible = false; scene.add(MARK);
-  makePages(); parkedInit();
+  makePages(); parkedInit(); fotoInit();
   window.addEventListener('keydown', key); window.addEventListener('keyup', key); pointer();
   $('load').className = 'off'; G.state = 'menu'; $('menu').className = 'on'; if (G.had) $('cont').textContent = 'Seguir jugando · ' + Math.round(G.cash) + ' €';
   if (touch) document.body.classList.add('touch'); requestAnimationFrame(loop); window.__ready = true;
@@ -40,7 +40,7 @@ function start() { if (G.state === 'play') return; G.state = 'play'; $('menu').c
 
 // ---------- controles ----------
 var K = {}, joy = { x: 0, y: 0, id: null }, btn = {};
-function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase(); if (ASK && d && k >= '1' && k <= '4') { choose(+k - 1); return; } if (k.indexOf('arrow') === 0 || k === ' ') e.preventDefault(); if (d && !K[k] && G.state === 'play') { if (k === 'e' || k === 'enter') act(); if (k === 'q') act(true); if (k === 'f') useCar(); if (k === 'm') bigMap(true); if (k === 'r') Snd.next(); if (k === 'h') horn(); if (k === ' ' && !A.pcar) jump(); } else if (d && k === 'escape') { bigMap(false); closeMenu(); } K[k] = d; }
+function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase(); if (ASK && d && k >= '1' && k <= '4') { choose(+k - 1); return; } if (k.indexOf('arrow') === 0 || k === ' ') e.preventDefault(); if (d && !K[k] && G.state === 'play') { if (k === 'e' || k === 'enter') act(); if (k === 'q') act(true); if (k === 'f') useCar(); if (k === 'm') bigMap(true); if (k === 'r') Snd.next(); if (k === 'c') { fotoOn(); return; } if (k === 'h') horn(); if (k === ' ' && !A.pcar) jump(); } else if (d && k === 'escape') { if (FO.on) { fotoOff(); return; } bigMap(false); closeMenu(); } K[k] = d; }
 function pointer() {
   var c = $('c'), lookId = null, lx = 0, ly = 0, J = $('joy'), nub = $('nub');
   function end(e) { if (e.pointerId === lookId) lookId = null; if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; nub.style.transform = ''; } }
@@ -271,6 +271,54 @@ function rkTick(dt, x, z) {
   }
 }
 
+// ---------- modo foto y plaza reservada ----------
+var FO = { on: false, pose: 0, dist: 4 }, BAH = null;
+var POSES = [['De pie', 0], ['Saludando', 2.6], ['Señalando', 1.5]];
+// en la plaza reservada de Piles aparca un coche cualquiera, distinto cada vez
+function fotoTick(dt, x, z) {
+  var r = W.reservada; if (!r) return; var d = Math.hypot(x - r[0], z - r[1]); if (BAH && (BAH.dead || BAH !== A.pcar && d > 60 && Math.hypot(BAH.x - r[0], BAH.z - r[1]) > 3)) BAH = null;
+  if (!BAH && d < 115 && (d > 45 || G.t < 3) && !A.cars.some(function (o) { return Math.hypot(o.x - r[0], o.z - r[1]) < 5; })) BAH = A.newCar(pick(['utilitario', 'furgo', 'descapotable', 'buggy', 'utilitario']), r[0], r[1], r[2] + (Math.random() < .5 ? Math.PI : 0));
+}
+function fotoOn() {
+  if (FO.on || G.state !== 'play' || G.talk || G.pause || G.die > 0 || P.fall > 0 || P.swim) return;
+  FO.on = G.pause = true; FO.b = { x: P.x, y: P.y, z: P.z, h: P.h, arm: P.arm, sp: P.sp, yaw: G.yaw, pit: G.pit, fov: cam.fov }; FO.car = A.pcar; K = {}; btn = {}; joy.x = joy.y = 0; P.sp = 0;
+  FO.pose = 0; FO.dist = 0; MARK.visible = false; $('hud').className = ''; $('foto').className = 'on'; fotoPose();
+}
+function fotoPose() {
+  var b = FO.b, c = FO.car; P.x = b.x; P.y = b.y; P.z = b.z; P.h = b.h; P.arm = POSES[FO.pose][1];
+  if (!FO.dist) { G.yaw = (c ? c.h : P.h) + (c ? .75 : .25); G.pit = c ? .16 : .04; FO.dist = c ? 5.6 : 3.2; }
+  $('fpose').style.display = FO.car ? 'none' : ''; $('fpose').textContent = POSES[FO.pose][0];
+}
+function fotoFrame() {
+  var c = FO.car, m = c || P, ty = c ? c.y + .95 : P.y + 1.15, ok = FO.dist, cp = Math.cos(G.pit), dx = Math.sin(G.yaw) * cp, dz = Math.cos(G.yaw) * cp, dy = Math.sin(G.pit);
+  for (var s = .8; s <= FO.dist; s += .3) if (W.camHit(m.x + dx * s, m.z + dz * s, ty + dy * s, P.y)) { ok = Math.max(1, s - .5); break; }
+  var x = m.x + dx * ok, z = m.z + dz * ok; P.ghost = false; cam.position.set(x, Math.max(ty + dy * ok, Math.max(W.height(x, z), W.SEA) + .3), z); ct.set(m.x, ty, m.z); cam.lookAt(ct); var f = G.port ? 62 : 48; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); }
+  STARS.forEach(function (p) { p.spr.visible = false; }); A.draw(0, cam.position, W.night, G.t); if (!window.__nodraw) renderer.render(scene, cam);
+}
+function fotoOff() {
+  if (!FO.on) return; var b = FO.b; fotoCerrar(); P.x = b.x; P.y = b.y; P.z = b.z; P.h = b.h; P.arm = b.arm; P.sp = 0; G.yaw = b.yaw; G.pit = b.pit; cam.fov = b.fov; cam.updateProjectionMatrix(); STARS.forEach(function (p) { p.spr.visible = true; });
+  FO.on = G.pause = false; $('foto').className = ''; $('hud').className = 'on'; last = performance.now();
+}
+function fotoDispara() {
+  fotoFrame(); if (window.__nodraw) renderer.render(scene, cam); Snd.door(); var s = renderer.domElement, w = s.width, h = s.height, u = Math.min(w, h), b = Math.round(u * .025), pie = Math.round(u * .11), k = canvas(w + b * 2, h + b + pie, function (g) {
+    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w + b * 2, h + b + pie); g.drawImage(s, b, b); g.fillStyle = '#123a5c'; g.textBaseline = 'middle'; g.font = '400 ' + Math.round(pie * .46) + 'px Shrikhand,Georgia,serif'; g.fillText('Llevant', b * 1.6, h + b + pie * .52); g.textAlign = 'right'; g.font = '500 ' + Math.round(pie * .28) + 'px Rubik,Arial,sans-serif'; g.fillText((sn || 'Daimús') + ' · ' + clock(), w + b * .4, h + b + pie * .53);
+  });
+  $('fl').className = ''; void $('fl').offsetWidth; $('fl').className = 'on';
+  k.toBlob(function (q) { if (!q || !FO.on) return; fotoCerrar(); FO.blob = q; FO.url = URL.createObjectURL(q); $('fimg').src = FO.url; $('fver').className = 'on'; }, 'image/jpeg', .92);
+}
+function fotoGuardar() {
+  if (!FO.blob) return; var n = 'llevant-daimus.jpg', f = null; try { f = new File([FO.blob], n, { type: 'image/jpeg' }); } catch (e) { }
+  function baja() { var a = document.createElement('a'); a.href = FO.url; a.download = n; document.body.appendChild(a); a.click(); a.remove(); }
+  if (touch && f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== 'AbortError') baja(); }); else baja();
+}
+function fotoCerrar() { $('fver').className = ''; $('fimg').removeAttribute('src'); if (FO.url) URL.revokeObjectURL(FO.url); FO.url = FO.blob = null; }
+function fotoInit() {
+  if (W.reservada) W.parks = W.parks.filter(function (p) { return Math.hypot(p.x - W.reservada[0], p.z - W.reservada[1]) > 6; }); // nadie aparca en la plaza reservada
+  function t(id, f) { $(id).addEventListener('click', function (e) { e.preventDefault(); f(); }); }
+  t('bfoto', function () { fotoOn(); }); t('fpose', function () { FO.pose = (FO.pose + 1) % POSES.length; fotoPose(); }); t('fmas', function () { FO.dist = Math.max(1.6, FO.dist * .82); }); t('fmen', function () { FO.dist = Math.min(14, FO.dist * 1.22); });
+  t('fdisp', fotoDispara); t('fsal', fotoOff); t('fgu', fotoGuardar); t('fotra', fotoCerrar);
+}
+
 // ---------- patrullas ----------
 function raise(n) { if (n > G.alert) { setAlert(n); toast('La patrulla te busca', 'Piérdelos de vista hasta que se apaguen las luces', 3.4); } G.cool = 0; }
 function setAlert(n) { G.alert = n; G.cool = 0; for (var i = 1; i < 4; i++) $('p' + i).className.baseVal = i <= n ? 'on' : ''; $('pat').style.opacity = n ? 1 : 0; Snd.siren(n > 0); }
@@ -430,7 +478,7 @@ var thrIn = false;
 // ---------- bucle ----------
 var fpsN = 0, fpsT = 0, slow = 0;
 var EV = { crash: function (a, b, v) { var me = A.pcar, d = Math.min(Math.hypot(a.x - cam.position.x, a.z - cam.position.z)); if (d < 45) Snd.crash(v * 3 / (1 + d * .1)); [a, b].forEach(function (c) { if (c.mode === 'traffic') c.stun = 1.2 + Math.random(); if (c.mode === 'idle') c.mode = 'left'; }); if (a === me || b === me) { var o = a === me ? b : a; shake = Math.min(.45, v * .05); if (mis === MIS[3] && mis.c === o) mis.hit(); if (o.mode === 'patrol') raise(Math.max(1, G.alert)); else if (v > 9 && o.mode === 'traffic') { G.heat = (G.heat || 0) + 1; if (G.heat > 2) { raise(1); G.heat = 0; } } } }, bump: function (c, p, v) { if (c === A.pcar) { G.heat = (G.heat || 0) + 1.5; Snd.crash(6); if (G.heat >= 2) { raise(Math.min(3, G.alert + 1)); G.heat = 0; } } } };
-function loop(now) { requestAnimationFrame(loop); var dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (G.pause) return; tick(dt); if (!window.__nodraw) renderer.render(scene, cam); perf(dt); }
+function loop(now) { requestAnimationFrame(loop); var dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (G.pause) { if (FO.on) fotoFrame(); return; } tick(dt); if (!window.__nodraw) renderer.render(scene, cam); perf(dt); }
 function perf(dt) { if (G.q !== 'auto' || G.state !== 'play') return; fpsN++; fpsT += dt; if (fpsT > 3) { var f = fpsN / fpsT; fpsN = fpsT = 0; if (f < 34) slow++; else slow = Math.max(0, slow - 1); if (slow === 2 && (G.auto || 1.5) > 1) { G.auto = 1; size(); slow = 0; } else if (slow === 2 && !G.weak) { G.weak = true; quality(); slow = 0; } } }
 function tick(dt) {
   G.t += dt; G.hour = (G.hour + dt / 60) % 24; var c = A.pcar, m = c || P;
@@ -443,7 +491,7 @@ function tick(dt) {
   A.cars.forEach(function (q) { if (q === A.pcar) return; if (q.mode === 'traffic') { A.traffic(q, dt, foes); if (q.honk) { q.honk = false; var d = Math.hypot(q.x - x, q.z - z); if (d < 40) Snd.honk(d); } } else if (q.mode === 'left' || q.mode === 'idle') { if (Math.abs(q.vx) + Math.abs(q.vz) + Math.abs(q.spin) > .05) A.drive(q, dt, 0, 0, true); else q.v = 0; } });
   A.peds.forEach(function (p) { if (p !== P && p !== EMP && !(p.keep && p.hide)) A.pedAI(p, dt, A.cars); });
   EMP.h += angDiff(Math.atan2(x - EMP.x, z - EMP.z), EMP.h) * Math.min(1, dt * 3); EMP.arm = mis ? 0 : Math.max(0, 1.6 + Math.sin(G.t * 5) * .35) * (Math.hypot(x - EMP.x, z - EMP.z) > 6 ? 1 : 0);
-  A.collide(EV); patrols(dt, x, z); if (mis && !G.talk) mis.up(dt); taxi(dt, x, z); pagesTick(x, z); rkTick(dt, x, z); drunkTick(dt); G.heat = Math.max(0, (G.heat || 0) - dt * .06); G.sugar = Math.max(0, (G.sugar || 0) - dt);
+  A.collide(EV); patrols(dt, x, z); if (mis && !G.talk) mis.up(dt); taxi(dt, x, z); pagesTick(x, z); rkTick(dt, x, z); fotoTick(dt, x, z); drunkTick(dt); G.heat = Math.max(0, (G.heat || 0) - dt * .06); G.sugar = Math.max(0, (G.sugar || 0) - dt);
   if (G.energy <= 0) { G.energy = 1; fade(function () { var q = ll(97470, 14460); respawn(q[0], q[1]); G.cash = Math.max(0, G.cash - 20); toast('Te has despertado en el consultorio', 'La cura son 20 €', 4); if (mis) failM('Necesitabas un descanso'); }); }
   // acciones de contexto
   gente(dt, x, z); G.actn = null; if (!A.pcar && !G.talk) { var sn0 = starNear(x, z); if (sn0) G.actn = { k: 'npc', t: 'Hablar', p: sn0 }; else if (!mis && !(G.tx && G.tx.on) && Math.hypot(EMP.x - x, EMP.z - z) < 3.6) G.actn = { k: 'emp', t: 'Hablar' }; else W.locs.forEach(function (l) { if (l.m) { if ((l.up ? P.y > 3 : P.y < 3) && (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 5; })) G.actn = { k: 'carta', t: price(l.m[0]), t2: price(l.m[1]), m: l.m }; return; } if ((l.k === 'gel' || l.k === 'rest') && (Math.hypot(l.x - x, l.z - z) < 13 || (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 3; }))) G.actn = { k: 'shop', t: l.k === 'gel' ? 'Helado 3 €' : 'Comer 12 €', p: l.k === 'gel' ? 3 : 12, g: l.k === 'gel' }; }); }
