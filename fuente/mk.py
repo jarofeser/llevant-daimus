@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest)
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -12,7 +12,7 @@ s=o[:i]+o[j:k]+b+o[l:]
 s=s.replace("var GCOL = ['#cbbfae', '#86a653', '#a9a35a', '#ecd6a3', '#d9c391', '#d8c3b2', '#3f8f78', '#8f8c89'];\n","")
 s=s.replace("1.45 * (y > 4 ? 1 : .12)",".14").replace("onWall(o, idx['b' + o.n], tall ? 1.7 : 1, tall ? o.h - 2.6 : Math.max(2.4, o.h - 1.5))","onWall(o, idx['b' + o.n], tall ? 1.15 : .8, tall ? o.h - .55 : Math.max(2.3, o.h - 1))")
 s=s.replace("c.left = c.bottom = -62; c.right = c.top = 62;","c.left = c.bottom = -78; c.right = c.top = 78;").replace("mapSize.set(1536, 1536)","mapSize.set(2048, 2048)")
-s=s.replace("W.nightMats.forEach(function (m) { m.emissiveIntensity = night * .85; });","W.facU.nt.value = night;")
+s=s.replace("W.nightMats.forEach(function (m) { m.emissiveIntensity = night * .85; });","W.facU.nt.value = night; if (W.rojoN) { W.rojoN.visible = night > .05; W.rojoN.material.opacity = night; }")
 # cielo y luz más naturales
 s=s.replace("[8.5, '#3579c4', '#cfe0e6', '#fff0d8', 1.15, .66], [13, '#2a70c2', '#c3dfec', '#fff8ea', 1.3, .72], [17.8, '#3673b8', '#e3dcc6', '#ffe2b0', 1.2, .64]","[8.5, '#3f78b4', '#c9d6dc', '#ffe9cc', 1.75, .62], [13, '#356fb0', '#c2d5df', '#fff3e0', 2.0, .7], [17.8, '#40719f', '#d9d0bd', '#ffdba6', 1.75, .6]")
 i=s.index("W.update = function");s=s[:i]+"""W.update = function (px, pz, far) {
@@ -210,7 +210,7 @@ function gente(dt, x, z) {
   campistas(x, z);"""),
 ])
 P('site/index.html',[('<button id="go3">Charter</button>','<button id="go3">Charter</button><button id="go4">Camping</button>')])
-P('site/js/world.js',[("w.d < w.w.w / 2 + 2.6 || W.blocked(x, z)) continue; var sc","w.d < w.w.w / 2 + 2.6 || W.blocked(x, z) || W.campZone(x, z)) continue; var sc")])
+P('site/js/world.js',[("w.d < w.w.w / 2 + 2.6 || W.blocked(x, z)) continue; var sc","w.d < w.w.w / 2 + 2.6 || W.blocked(x, z) || W.campZone(x, z) || W.sinHierba(x, z)) continue; var sc")])
 
 # ===== novena versión: los calzoncillos de Ricky =====
 P('site/js/game.js',[
