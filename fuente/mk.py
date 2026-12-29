@@ -144,7 +144,7 @@ P('site/js/game.js',[
 function drunkTick(dt) { if (G.die > 0 && (G.die -= dt) <= 0) G.energy = 0; A.club(dt, P.x, P.z, G.q === 'baja' || G.weak); var cq = W.arena.at(2, -10), cd = Math.hypot(cq[0] - P.x, cq[1] - P.z); Snd.cl = clamp(1 - cd / 48, 0, 1) * .34; if (W.neon) W.neon.color.setScalar(.86 + .14 * Math.sin(G.t * 6)); if (cd < 34 && !G.saw) { G.saw = true; toast('Zona Arena', 'Ambiente LGTBIQ+ y música en la primera planta', 3.4); } else if (cd > 90) G.saw = false;"""),
  ("mus.gain.setTargetAtTime(car && st ? .5 : 0, t, .25)","var cl = car ? 0 : S.cl || 0; mus.gain.setTargetAtTime(car && st ? .5 : cl, t, .25)"),
  ("var q = ST[st]; if (st && car) while","var q = car ? ST[st] : ST[2]; if (car ? st : cl > .01) while"),
- ("l.n === 'Casa Carmen' ? 'C' : 'T'","{ C: 'C', T: 'T', M: 'M', D: 'D' }[l.n.replace('Chiringuito ', '')[0]]"),
+ ("l.n === 'Casa Carmen' ? 'C' : 'T'","{ C: 'C', T: 'T', M: 'M', D: 'D', L: 'L' }[l.n.replace('Chiringuito ', '')[0]]"),
  ("['Casa Carmen', 'Chiringuito Trangol'].forEach","['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora'].forEach"),
  ("toast('Ruta a ' + n.replace('Chiringuito ', '')","toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', ''))"),
 ])

@@ -284,7 +284,8 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
     B(-3.2, H1, -11, .7, 1.08, 5, lin('#3a2030'), lin('#d9c9b8')); NB(-2.83, H1 + .95, -11, .03, .06, 5, lin('#ff3fa4')); NB(-2.83, H1 + .1, -11, .03, .06, 5, lin('#5ad1ff')); o.solid.push([-3.6, -2.8, -13.6, -8.4]);
     for (i = 0; i < 12; i++) B(-3.35 + (i % 2) * .16, H1 + 1.08, -9.2 - i * .34, .08, .27, .08, [lin('#2f7d45'), lin('#b8792a'), lin('#c9d6df'), lin('#7a2440')][i % 4]);
     // la botella especial, en su peana
-    cyl(-3.2, -8.9, H1 + 1.08, .2, .1, lin('#d9a93a')); (function () { var p = at(-3.2, -8.9), g = new T.CylinderGeometry(.11, .12, .42, 12), n2 = new T.CylinderGeometry(.04, .1, .24, 10), m = new T.Matrix4(); m.setPosition(p[0], H1 + 1.4, p[1]); N.add(g, m, lin('#5dff6a')); m.setPosition(p[0], H1 + 1.72, p[1]); N.add(n2, m, lin('#3fcf55')); quad(C, at(-3.06, -8.77), H1 + 1.24, at(-3.06, -9.03), H1 + 1.58, rx, rz, BOT); W.lamps.push([p[0], p[1], H1 + 1.9]); })();
+    B(2, H1, -26, 2.6, 1.08, .8, lin('#5b3a24'), lin('#d9c9b8')); [-1.2, 1.2].forEach(function (q) { B(2 + q, H1, -26.3, .1, 2.6, .1, lin('#5b3a24')); }); B(2, H1 + 2.55, -26, 3, .1, 1.5, lin('#2f6f5a')); o.solid.push([.6, 3.4, -26.5, -25.5]);
+    cyl(2, -26, H1 + 1.08, .2, .1, lin('#d9a93a')); (function () { var p = at(2, -26), g = new T.CylinderGeometry(.11, .12, .42, 12), n2 = new T.CylinderGeometry(.04, .1, .24, 10), m = new T.Matrix4(); m.setPosition(p[0], H1 + 1.4, p[1]); N.add(g, m, lin('#5dff6a')); m.setPosition(p[0], H1 + 1.72, p[1]); N.add(n2, m, lin('#3fcf55')); quad(C, at(1.87, -25.86), H1 + 1.24, at(2.13, -25.86), H1 + 1.58, nx, nz, BOT); W.lamps.push([p[0], p[1], H1 + 1.9]); })();
     // pista de baile, bola y guirnaldas
     for (i = 0; i < 6; i++) for (j = 0; j < 7; j++) NB(.4 + i * 1.02, H1 + .005, -9 - j * 1.02, .98, .03, .98, RB[(i + j) % 6].clone().multiplyScalar(.75)); (function () { var p = at(3, -12), g = new T.SphereGeometry(.4, 12, 9), m = new T.Matrix4(); m.setPosition(p[0], H1 + 3.1, p[1]); F.add(g, m, lin('#dfe6ee')); })(); B(3, H1 + 3.5, -12, .03, .6, .03, dk);
     [-6.5, -10, -13.5, -17, -20.5].forEach(function (b, n) { for (var m = 0; m < 14; m++) { var f = m / 13, u = lerp(ro[0] + .2, ro[1] - .2, f), y = H1 + 3.55 - Math.sin(f * 3.14) * .5; NB(u, y, b, .1, .13, .1, n % 2 ? lin('#ffd98a') : RB[m % 6]); if (m < 13) bar(at(u, b), y + .15, at(lerp(ro[0] + .2, ro[1] - .2, (m + 1) / 13), b), H1 + 3.7 - Math.sin((m + 1) / 13 * 3.14) * .5, .015, dk); } });
@@ -448,9 +449,10 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 
   // --- locales y rótulos
   // Trangol: pérgola de madera, bombillas y sofás blancos sobre la arena
-  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
+  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Chupito', p: 3, hurt: 10 }], 'La Última': [{ n: 'Agua', p: 1, h: 10 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
   W.special = {
     'Mala Pécora': function (plate, k, l) { var p = AR.at(0, 8.2); l[1] = p[0]; l[2] = p[1]; l[4] = [AR.at(-2, -11), AR.at(-2, -9), AR.at(-2, -13), AR.at(-4.6, -11)]; l[5] = 1; },
+    'La Última': function (plate, k, l) { var p = AR.at(2, -24.4), q = AR.at(2, -25.2); l[1] = p[0]; l[2] = p[1]; l[4] = [p]; l[5] = 1; plate(k, q[0], AR.H1 + 2.05, q[1], -AR.nz, AR.nx, .42); },
     'Divino Beach': function (plate, k, l) { var p = AR.at(18.4, 3.2); l[1] = p[0]; l[2] = p[1]; l[4] = [p, AR.at(15, 3), AR.at(22, 3.2), AR.at(18.5, 6.8)]; },
     'Chiringuito Trangol': function (plate, k, l) {
       var x0 = l[1], z0 = l[2], tx = W.coastX(z0 + 6) - W.coastX(z0 - 6), tz = 12, q = Math.hypot(tx, tz), nx, nz, h0 = W.height(x0, z0); tx /= q; tz /= q; nx = tz; nz = -tx; // n mira al mar

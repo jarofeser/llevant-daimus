@@ -81,7 +81,7 @@ for k,s in PICK:
     else:
         for i in range(len(B)):
             if B[i][2]==k:st[str(fi(i))]=s
-d['loc']=[l for l in d['loc'] if l[0] not in('Chiringuito Trangol','Casa Carmen','Mala Pécora','Divino Beach')]+[['Chiringuito Trangol',-198.3,-411.4,'bar'],['Casa Carmen',-211,-221,'bar'],['Mala Pécora',235,433,'bar'],['Divino Beach',220,424,'bar']]
+d['loc']=[l for l in d['loc'] if l[0] not in('Chiringuito Trangol','Casa Carmen','Mala Pécora','Divino Beach','La Última')]+[['Chiringuito Trangol',-198.3,-411.4,'bar'],['Casa Carmen',-211,-221,'bar'],['Mala Pécora',235,433,'bar'],['Divino Beach',220,424,'bar'],['La Última',215,448,'bar']]
 d.update(b=B,bal=bal,g=g,st=st)
 for b in B:
     if b[1]=='v' and Polygon(list(zip(b[3][::2],b[3][1::2]))).distance(Point(-231,-228))<1: b[6]=1;b[5]='#a8583c' if isinstance(b[5],str) else 0xa8583c;print('chalet',b[5],b[6])
