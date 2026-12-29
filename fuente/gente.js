@@ -31,6 +31,8 @@ var COTIS = [
   [0, 'La tía Empar dice que su secreto es poner menos agua. Mi secreto es comer en casa de la tía Empar.'],
   [0, 'Los de Gandia dicen que su playa es mejor. Los de Gandia vienen aquí a aparcar.'],
   [0, 'Ayer vi salir el sol en la playa. No madrugué: es que no me había acostado.'],
+  [0, 'Ricky ha vuelto a amanecer sin calzoncillos. Dice que se los quitó el viento. El viento, dice.'],
+  [0, 'El día que Ricky se pasa de Alhambras verdes en el Trangol, la playa parece un tendedero.'],
   [0, 'Un alemán me preguntó por el centro histórico. Le enseñé mi garaje.'],
   [0, 'Cuidado con Trangol: vas a por unos kikos y vuelves tres horas después y sin zapatos.']
 ];

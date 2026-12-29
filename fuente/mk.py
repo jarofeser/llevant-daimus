@@ -211,3 +211,14 @@ function gente(dt, x, z) {
 ])
 P('site/index.html',[('<button id="go3">Charter</button>','<button id="go3">Charter</button><button id="go4">Camping</button>')])
 P('site/js/world.js',[("w.d < w.w.w / 2 + 2.6 || W.blocked(x, z)) continue; var sc","w.d < w.w.w / 2 + 2.6 || W.blocked(x, z) || W.campZone(x, z)) continue; var sc")])
+
+# ===== novena versión: los calzoncillos de Ricky =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('ricky.js').read()+"\n// ---------- patrullas ----------"),
+ ("G.pages = sv.pages || {};","G.pages = sv.pages || {}; G.calz = sv.calz || 0;"),
+ ("pages: G.pages, q: G.q","pages: G.pages, calz: G.calz || 0, q: G.q"),
+ ("pagesTick(x, z); drunkTick(dt);","pagesTick(x, z); rkTick(dt, x, z); drunkTick(dt);"),
+ ("+ ' de ' + pageMesh.length; }\nfunction clock","+ ' de ' + pageMesh.length + ' · Calzoncillos de Ricky ' + (G.calz || 0); }\nfunction clock"),
+ (".concat(STARS.filter(",".concat(RK.m.filter(function (m) { return Math.hypot(m.position.x - x, m.position.z - z) < 60; }).map(function (m) { return [m.position.x, m.position.z, '#2f7d45', 'R']; }), STARS.filter("),
+ ("G.done = 0; G.pages = {}; save();","G.done = 0; G.pages = {}; G.calz = 0; save();"),
+])
