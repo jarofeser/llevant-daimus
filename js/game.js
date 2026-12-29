@@ -163,18 +163,55 @@ function bufa(p) {
   ]); }
   ronda('');
 }
+// Mike el silencioso, personaje inventado: dueño del Trangol, barba, pocas palabras y mano floja
+var FLOJA = ['Como coger un lenguado.', 'Sin fuerza, pero con cariño.', 'Has apretado tú por los dos.', 'Un calamar habría apretado más.', 'Ni una palabra. Ni un músculo.'];
+function mike(p) {
+  var N = 'Mike el silencioso'; G.who = p; p.visto = true; function fin() { G.who = null; } function dice(t) { return function () { talk([[N, t]], fin); }; }
+  ask(N, pick(['...', 'Ei.', 'Hola.', 'Mm.']), [
+    ['¿Qué tal, Mike?', dice(pick(['Bien.', 'Tirando.', 'Mm.']))],
+    ['¿Qué me recomiendas?', dice(pick(['Kikos.', 'Alhambra. Verde.', 'Sentarte.']))],
+    ['¿Tú eres el dueño?', dice(pick(['(Se señala la camiseta.)', 'Sí.']))],
+    ['Adiós, Mike', function () { talk([[N, 'Au.']], function () { fin(); p.hold = 0; p.sh = 1.9; }); }]
+  ]);
+}
+// te ve, se acerca, te da la mano floja y vuelve a su sitio; se repite cada vez que te vas y vuelves
+function mikeTick(p, dt, d, to) {
+  p.y = W.height(p.x, p.z); p.arm = 0; p.sp = 0;
+  if (p.hold > 0) { p.hold -= dt; p.sh = 0; if (p.asi) { P.arm = 0; p.asi = false; } p.h += angDiff(to, p.h) * Math.min(1, dt * 8); return; }
+  var ok = !A.pcar && !P.swim && P.y < 2 && P.fall <= 0 && !(G.die > 0);
+  if (p.sh > 0) {
+    p.sh -= dt; if (!ok || d > 2.2) p.sh = 0;
+    var up = Math.min(1, p.sh * 4, (1.9 - p.sh) * 4), q = p.sh > 0 && P.sp < .5 && !(G.sip > 0);
+    // el brazo derecho queda a un lado: se giran un poco para que las manos coincidan
+    p.h += angDiff(to + .4, p.h) * Math.min(1, dt * 9); p.arm = p.sh > 0 ? 20 + up * (1.02 + Math.sin(G.t * 9) * .05) : 0;
+    if (q) { P.h += angDiff(to + Math.PI + .4, P.h) * Math.min(1, dt * 9); P.arm = 10 + up * (1.1 + Math.sin(G.t * 9) * .05); p.asi = true; } else if (p.asi) { P.arm = 0; p.asi = false; }
+    return;
+  }
+  if (d > 15) p.visto = false;
+  var va = ok && !p.visto && !G.talk && d < 11 && Math.hypot(P.x - p.hx, P.z - p.hz) < 14, tx = va ? P.x : p.hx, tz = va ? P.z : p.hz, D = Math.hypot(tx - p.x, tz - p.z);
+  if (va && D < 1.12) { p.visto = true; p.sh = 1.9; toast('Mike te da la mano floja', pick(FLOJA), 2.8); return; }
+  if (D > (va ? 1 : .3)) {
+    var a = Math.atan2(tx - p.x, tz - p.z), ox = p.x, oz = p.z, sp = va ? 2.1 : 1.2; if (p.det > 0) { p.det -= dt; a += p.ds * 1.25; }
+    p.h += angDiff(a, p.h) * Math.min(1, dt * 7); var k = W.push(p.x + Math.sin(a) * sp * dt, p.z + Math.cos(a) * sp * dt, .34); p.x = k.x; p.z = k.z; p.sp = sp;
+    if (Math.hypot(p.x - ox, p.z - oz) < sp * dt * .4 && !(p.det > 0)) { p.det = .45; p.ds = Math.random() < .5 ? 1 : -1; } if (va && D < 3) p.arm = 20.9;
+  } else if (d < 10) p.h += angDiff(to, p.h) * Math.min(1, dt * 4);
+}
 function starInit() {
   var o = W.arena, q = o.at(2, -23.6), t = tex(canvas(128, 128, function (g) { g.translate(64, 66); g.beginPath(); for (var i = 0; i < 10; i++) { var a = i * .6283 - 1.5708, r = i % 2 ? 24 : 56; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#8a4b00'; g.stroke(); g.fillStyle = '#ffd23f'; g.fill(); }));
   function mk(e, f, n) { var p = A.newPed(e); p.star = f; p.nom = n; p.safe = p.keep = true; p.ai = 'star'; p.hx = p.x; p.hz = p.z; p.spr = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false })); p.spr.scale.set(.62, .62, 1); scene.add(p.spr); STARS.push(p); return p; }
   var m = mk({ x: q[0], z: q[1], y: o.H1, h: Math.atan2(o.nx, o.nz), sc: 1.1, cSh: lin('#e0245e'), cPa: lin('#2a1a30'), cSk: lin('#e8b48f'), cHa: lin('#ffd23f') }, mari, 'Maricamala'); m.acc = [['peluca', lin('#ffd23f')], ['falda', lin('#e0245e')], ['abanico']]; m.up = true;
   var h = W.push(BUFA_AT[0], BUFA_AT[1], .8), c = mk({ x: h.x, z: h.z, h: 1, sc: .95, cSh: lin('#dfe3dc'), cPa: lin('#6b5a48'), cSk: lin('#d39a72'), cHa: lin('#e6e4df') }, bufa, 'El del oxígeno'); c.acc = [['oxigeno'], ['baston']];
+  // detrás de la primera mesa, junto a la barra del Trangol
+  var l = W.locs.filter(function (q) { return q.n === 'Chiringuito Trangol'; })[0], ux = (l.t[2][0] - l.t[1][0]) / 5, uz = (l.t[2][1] - l.t[1][1]) / 5, pe = lin('#3a261a');
+  var s = mk({ x: l.t[1][0] - ux * 3.7 + uz * 1.2, z: l.t[1][1] - uz * 3.7 - ux * 1.2, h: Math.atan2(ux, uz), sc: 1.04, cSh: lin('#17363d'), cPa: lin('#cbb489'), cSk: lin('#d39a72'), cHa: pe }, mike, 'Mike el silencioso'); s.acc = [['barba', pe], ['camiseta']]; s.mike = true;
 }
 var BUFA_AT = [-207.9, -226.4];
 function gente(dt, x, z) {
   if (G.talk && G.who) G.who.hold = .4; else if (!G.talk) G.who = null;
   STARS.forEach(function (p) {
     var dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); p.spr.position.set(p.x, p.y + 2.45 + Math.sin(G.t * 2.4) * .07, p.z); p.spr.visible = Math.hypot(x - p.x, z - p.z) < 130;
-    if (p.up) {
+    if (p.mike) mikeTick(p, dt, d, to);
+    else if (p.up) {
       p.cool = Math.max(0, (p.cool || 0) - dt); var see = !A.pcar && P.y > 3 && d < 24 && !(G.die > 0) && !G.talk && !(p.cool > 0) && P.fall <= 0; p.arm = p.run ? 2.6 : .8 + Math.sin(G.t * 3) * .5;
       if (see && !p.run) { p.run = true; toast('¡Que viene Maricamala!', 'Y trae la botella', 2.4); Snd.ding(); } if (!see && d > 26 || P.y < 2) p.run = false;
       var tx = p.run ? P.x : p.hx, tz = p.run ? P.z : p.hz, sp = p.run ? 5.6 : 1.5, D = Math.hypot(tx - p.x, tz - p.z), stop = p.run ? 1.4 : .3;

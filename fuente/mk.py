@@ -187,3 +187,11 @@ P('site/index.html',[
  ('<i>Continuar</i></button>','<i>Continuar</i></button><div id="ops"></div></div>'),
  ("#dlg i{","#dw{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));z-index:3;display:flex;flex-direction:column;gap:8px}#dw #dlg{position:static;transform:none;width:100%}#dlg.ask i{display:none}#ops{display:none;flex-direction:column;gap:8px}#ops.on{display:flex}#ops button{min-height:48px;padding:8px 16px;border-radius:14px;background:#fff6e4;color:#123a5c;font-weight:700;font-size:16px;line-height:1.2;text-align:left;box-shadow:0 3px 0 rgba(18,58,92,.5)}#dlg i{"),
 ])
+
+# ===== séptima versión: Mike el silencioso. arm: +10 = solo el brazo derecho; +20 = además, muñeca caída =====
+P('site/js/actors.js',[
+ ("float an=0.,py=0.;","float an=0.,py=0.;float aR=iA.z,aL=iA.z,fl=0.;if(iA.z>9.){aL=0.;aR=iA.z-10.;if(aR>9.){aR-=10.;fl=1.;}}bool mano=fl>.5&&part>2.5&&part<3.5&&position.y<.835;"),
+ ("an=-sw*.8-iA.z;","an=-sw*.8-aR;"),("an=sw*.8-iA.z;","an=sw*.8-aL;"),
+ ("vec3 objectNormal=rx(normal,an,0.);","vec3 objectNormal=rx(mano?rx(normal,.95,0.):normal,an,0.);"),
+ ("vec3 transformed=rx(position,an,py);","vec3 transformed=rx(mano?rx(position,.95,.835):position,an,py);"),
+])
