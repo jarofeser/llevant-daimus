@@ -195,3 +195,19 @@ P('site/js/actors.js',[
  ("vec3 objectNormal=rx(normal,an,0.);","vec3 objectNormal=rx(mano?rx(normal,.95,0.):normal,an,0.);"),
  ("vec3 transformed=rx(position,an,py);","vec3 transformed=rx(mano?rx(position,.95,.835):position,an,py);"),
 ])
+
+# ===== octava versión: Camping L'Aventura =====
+P('site/js/game.js',[
+ ("'Mala Pécora', 'Supermercado Charter'].forEach(function (n, i)","'Mala Pécora', 'Supermercado Charter', 'Camping L’Aventura'].forEach(function (n, i)"),
+ ("function gente(dt, x, z) {","""// campistas por la calle interior del camping, solo cuando estás cerca
+var acampan = [];
+function campistas(x, z) {
+  var d = Math.hypot(x + 885, z - 115); if (acampan.length && d > 230) { A.peds = A.peds.filter(function (p) { return acampan.indexOf(p) < 0; }); acampan = []; }
+  if (acampan.length || d > 190) return; var w = W.map.w.filter(function (q) { return q.n === 'Camping L’Aventura'; })[0]; if (!w) return;
+  for (var i = 0; i < 7; i++) { var s = 14 + i * 21, q = W.wayAt(w, s), o = (i % 2 ? 1 : -1) * (.7 + i % 3 * .5); acampan.push(A.newPed({ x: q.x - q.dz * o, z: q.z + q.dx * o, ai: 'walk', keep: true, w: w, s: s, o: o, dir: i % 2 ? 1 : -1, pace: .8 + i * .07 })); }
+}
+function gente(dt, x, z) {
+  campistas(x, z);"""),
+])
+P('site/index.html',[('<button id="go3">Charter</button>','<button id="go3">Charter</button><button id="go4">Camping</button>')])
+P('site/js/world.js',[("w.d < w.w.w / 2 + 2.6 || W.blocked(x, z)) continue; var sc","w.d < w.w.w / 2 + 2.6 || W.blocked(x, z) || W.campZone(x, z)) continue; var sc")])

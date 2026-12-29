@@ -16,7 +16,7 @@ function boot() {
   if (!renderer.capabilities.isWebGL2) return fatal('Este navegador es demasiado antiguo: hace falta WebGL 2 (iOS 15 o posterior, o un Chrome o Firefox actual).');
   var bad = function () { fatal('No se ha podido cargar el mapa. Recarga la página.'); }, got = 0;
   function pic(u) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { got++; $('fill').style.width = got * 4 + '%'; ok(im); }; im.onerror = no; im.src = u; }); }
-  fetch('map.json?v=4281958942').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
+  fetch('map.json?v=1063351145').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
   window.addEventListener('resize', size); size();
 }
 function step(f) { $('loadt').textContent = 'Levantando Daimús…'; setTimeout(f, 40); }
@@ -51,7 +51,7 @@ function pointer() {
   function hold(id, k) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); btn[k] = true; b.classList.add('dn'); try { b.setPointerCapture(e.pointerId); } catch (x) { } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { btn[k] = false; b.classList.remove('dn'); }); }); }
   hold('bgas', 'gas'); hold('bbrk', 'brk'); hold('bhand', 'hand'); hold('brun', 'run');
   function tap(id, f) { $(id).addEventListener('click', function (e) { e.preventDefault(); f(); }); }
-  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora', 'Supermercado Charter'].forEach(function (n, i) { tap('go' + i, function () { var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '').replace('Supermercado ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
+  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora', 'Supermercado Charter', 'Camping L’Aventura'].forEach(function (n, i) { tap('go' + i, function () { var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '').replace('Supermercado ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
   tap('sq', function () { G.q = { auto: 'alta', alta: 'baja', baja: 'auto' }[G.q]; quality(); setTxt(); save(); }); tap('sv', function () { G.vol = G.vol > .6 ? 0 : G.vol ? .7 : .35; Snd.vol(); setTxt(); save(); }); tap('sh', function () { G.hour = (G.hour + 3) % 24; setTxt(); }); tap('sr', function () { closeMenu(); mis = null; clearMission(); respawn(26, 22); }); tap('swipe', function () { if (!G.sure) { G.sure = 1; $('swipe').textContent = '¿Seguro? Pulsa otra vez'; return; } G.cash = 40; G.done = 0; G.pages = {}; save(); location.reload(); });
   $('big').addEventListener('click', mapTap); document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); document.addEventListener('gesturestart', function (e) { e.preventDefault(); }); document.addEventListener('touchmove', function (e) { if (!e.target.closest('.scr')) e.preventDefault(); }, { passive: false }); document.addEventListener('visibilitychange', function () { Snd.mute(document.hidden); K = {}; btn = {}; });
 }
@@ -206,7 +206,15 @@ function starInit() {
   var s = mk({ x: l.t[1][0] - ux * 3.7 + uz * 1.2, z: l.t[1][1] - uz * 3.7 - ux * 1.2, h: Math.atan2(ux, uz), sc: 1.04, cSh: lin('#17363d'), cPa: lin('#cbb489'), cSk: lin('#d39a72'), cHa: pe }, mike, 'Mike el silencioso'); s.acc = [['barba', pe], ['camiseta']]; s.mike = true;
 }
 var BUFA_AT = [-207.9, -226.4];
+// campistas por la calle interior del camping, solo cuando estás cerca
+var acampan = [];
+function campistas(x, z) {
+  var d = Math.hypot(x + 885, z - 115); if (acampan.length && d > 230) { A.peds = A.peds.filter(function (p) { return acampan.indexOf(p) < 0; }); acampan = []; }
+  if (acampan.length || d > 190) return; var w = W.map.w.filter(function (q) { return q.n === 'Camping L’Aventura'; })[0]; if (!w) return;
+  for (var i = 0; i < 7; i++) { var s = 14 + i * 21, q = W.wayAt(w, s), o = (i % 2 ? 1 : -1) * (.7 + i % 3 * .5); acampan.push(A.newPed({ x: q.x - q.dz * o, z: q.z + q.dx * o, ai: 'walk', keep: true, w: w, s: s, o: o, dir: i % 2 ? 1 : -1, pace: .8 + i * .07 })); }
+}
 function gente(dt, x, z) {
+  campistas(x, z);
   if (G.talk && G.who) G.who.hold = .4; else if (!G.talk) G.who = null;
   STARS.forEach(function (p) {
     var dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); p.spr.position.set(p.x, p.y + 2.45 + Math.sin(G.t * 2.4) * .07, p.z); p.spr.visible = Math.hypot(x - p.x, z - p.z) < 130;
