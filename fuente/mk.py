@@ -238,3 +238,16 @@ P('site/index.html',[
  ('<div id="fade"></div>','<section id="foto"><div id="fbar"><button id="fsal">Salir</button><button id="fpose">De pie</button><button id="fdisp" aria-label="Hacer la foto"></button><button id="fmas" aria-label="Acercar">+</button><button id="fmen" aria-label="Alejar">−</button></div><div id="fl"></div><div id="fver"><img id="fimg" alt="Tu foto"><div><button class="x" id="fgu">Guardar o compartir</button><button class="x" id="fotra">Otra foto</button></div></div></section><div id="fade"></div>'),
  ("#set{z-index:6;","#foto{display:none}#foto.on{display:block;position:fixed;inset:0;z-index:5;pointer-events:none}#fbar{position:absolute;left:0;right:0;bottom:calc(20px + var(--b));display:flex;gap:9px;align-items:center;justify-content:center}#fbar button{pointer-events:auto;min-width:48px;height:48px;border-radius:14px;background:rgba(18,58,92,.85);color:var(--tile);font-weight:700;padding:0 13px;white-space:nowrap}#fbar #fdisp{width:68px;height:68px;flex:none;border-radius:50%;background:var(--tile);border:6px solid var(--or);padding:0}#fver{display:none}#fver.on{pointer-events:auto;position:absolute;inset:0;background:rgba(9,40,58,.93);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:calc(12px + var(--t)) 14px calc(14px + var(--b))}#fver>div{display:flex;gap:10px}#fimg{max-width:100%;min-height:0;flex:0 1 auto;max-height:calc(100% - 64px);object-fit:contain;-webkit-touch-callout:default}#fl{position:absolute;inset:0;background:#fff;opacity:0}#fl.on{animation:fl .35s}@keyframes fl{0%{opacity:.9}100%{opacity:0}}#set{z-index:6;"),
 ])
+
+# ===== duodécima versión: Charly =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('charly.js').read()+"\n// ---------- patrullas ----------"),
+ ("s.acc = [['barba', pe], ['camiseta']]; s.mike = true;","s.acc = [['barba', pe], ['camiseta']]; s.mike = true; charlyInit(mk);"),
+ ("    if (p.mike) mikeTick(p, dt, d, to);","    if (p.mike) mikeTick(p, dt, d, to); else if (p.charly) charlyTick(p, dt, d, to);"),
+ ("var p = STARS[i]; if (!(p.sw > 0)","var p = STARS[i]; if (!(p.sw > 0) && !p.charly"),
+ ("if (np) G.actn = { k: 'npc', t: 'Hablar', p: np }; }","if (np) G.actn = { k: 'npc', t: 'Hablar', p: np }; else if (CH && !(CH.sue > 0) && Math.hypot(CH.x - x, CH.z - z) < 2.8 && Math.abs(CH.y - P.y) < 1) G.actn = { k: 'npc', t: 'Hablar', p: CH }; }"),
+])
+P('site/js/actors.js',[
+ ("  // barba con bigote y patillas;","  set('botella', parts([[cy(.036, .17), 0, .02, 0, '#1f7a3d'], [cy(.014, .1), 0, .15, 0, '#1f7a3d'], [cy(.037, .07), 0, .02, 0, '#e9dfb8'], [cy(.016, .02), 0, .2, 0, '#d8b13a']]));\n  // barba con bigote y patillas;"),
+ ("if (k[0] === 'baston') {","if (k[0] === 'botella') { am2.makeRotationX(-.15); am2.setPosition(.23, 1.38 - .58 * Math.cos(p.arm), .58 * Math.sin(p.arm) + .05); am.multiply(am2); } if (k[0] === 'baston') {"),
+])
