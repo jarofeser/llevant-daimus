@@ -120,7 +120,7 @@ var FICHA = {
   cb7: { c: '#7d4638', b: '#efe9df', r: 0 }, cb6: { c: '#b99a86', b: '#efe8dc', r: 0 }, cb8: { c: '#f2ecdc', b: '#a9b8dc', r: 5, pl: '#8fa3cf' }, mar: { c: '#f5efdc', b: '#fbf8ef', r: 5, rnd: 1, seg: 1, tw: '#ffffff', twl: 'panel', win: 'panel' },
   agu: { c: '#e0d5bf', b: '#e9e0cd', r: 3 }, fin: { c: '#d8cbb0', b: '#e2d6bd', r: 3, seg: 1, arc: 1 }, oc: { c: '#e2b357', b: '#f0e4c6', r: 0 }, pea: { c: '#e6d2b0', b: '#ecdcbf', r: 5, rnd: 1, seg: 1 },
   whb: { c: '#f9f9f7', b: '#a7c4cf', r: 1, seg: 1 }, och: { c: '#d9a648', b: '#e6bd6a', r: 3 }, ocd: { c: '#dba84c', b: '#e7c078', r: 3 }, obra: { c: '#b06a4c', b: '#b9b3a8', r: -1, up: 'raw', gr: 'raw' },
-  car: { c: '#edc79c', b: '#e0c3a0', r: 5, up: 'win', gr: 'plain', no: 1 }, cha: { c: '#e3d9c0', b: '#e4e1ba', r: 5 }, sur: { c: '#dcc3a0', b: '#cfc0aa', r: 0, seg: 1, win: 'shut' }, azu: { c: '#dcc09a', b: '#ead9bf', r: 0, tw: '#3556a8', twl: 'plain', perg: 1, seg: 1 }, ter: { c: '#a9a5a0', b: '#c9825f', r: 5, rnd: 1 }, gri: { c: '#a9a59c', b: '#c2beb5', r: 0 },
+  sal: { c: '#dfab5e', b: '#e9cf9f', r: 0 }, car: { c: '#edc79c', b: '#e0c3a0', r: 5, up: 'win', gr: 'plain', no: 1 }, cha: { c: '#e3d9c0', b: '#e4e1ba', r: 5 }, sur: { c: '#dcc3a0', b: '#cfc0aa', r: 0, seg: 1, win: 'shut' }, azu: { c: '#dcc09a', b: '#ead9bf', r: 0, tw: '#3556a8', twl: 'plain', perg: 1, seg: 1 }, ter: { c: '#a9a5a0', b: '#c9825f', r: 5, rnd: 1 }, gri: { c: '#a9a59c', b: '#c2beb5', r: 0 },
   cre: { c: '#ebe2c4', b: '#f1e9d0', r: 5 }, bri: { c: '#c0714f', b: '#c9805f', r: 5, br: 1 }, grb: { c: '#cfc5b2', b: '#c5bbaa', r: 4 }, gra: { c: '#f2ede0', b: '#eee7d8', r: 5, win: 'shut' }
 }, COMUN = ['art', 'cre', 'pea', 'oc', 'cb1', 'bri', 'whb', 'agu', 'pin', 'rot', 'gra', 'cb6', 'mar', 'grb'];
 Object.keys(FICHA).forEach(function (k) { var f = FICHA[k];['c', 'b', 'tw', 'pl'].forEach(function (q) { if (f[q]) f[q] = lin(f[q]); }); });
@@ -451,9 +451,11 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 
   // --- locales y rótulos
   // Trangol: pérgola de madera, bombillas y sofás blancos sobre la arena
-  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Chupito', p: 3, hurt: 10 }], 'Camping L’Aventura': [{ n: 'Sardinas', p: 6, h: 60 }, { n: 'Agua', p: 1, h: 10 }], 'Supermercado Charter': [{ n: 'Bocadillo', p: 3, h: 45 }, { n: 'Café', p: 1, sober: 1 }], 'La Última': [{ n: 'Agua', p: 1, h: 10 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
+  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Chupito', p: 3, hurt: 10 }], 'Nou Salobre': [{ n: 'Tabla de quesos', p: 8, h: 60 }, { n: 'Copa de vino', p: 3, beer: 1 }], 'Camping L’Aventura': [{ n: 'Sardinas', p: 6, h: 60 }, { n: 'Agua', p: 1, h: 10 }], 'Supermercado Charter': [{ n: 'Bocadillo', p: 3, h: 45 }, { n: 'Café', p: 1, sober: 1 }], 'La Última': [{ n: 'Agua', p: 1, h: 10 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
 //ROJO//
+//SALOBRE//
   W.special = {
+    'Nou Salobre': function (plate, k, l) { var a = W.salobre.at; l[4] = [a(21, .9), a(23.5, -1.5), a(23, -4.4), a(21.6, -3)]; },
     // Camping L'Aventura: fachada encalada junto a la carretera de la playa, calle interior, piscina y parcelas.
     // Ejes locales: r hacia la derecha de quien mira la fachada desde la carretera; f hacia la carretera
     'Camping L’Aventura': function (plate, k, l) {

@@ -83,6 +83,28 @@ for k,s in PICK:
         for i in range(len(B)):
             if B[i][2]==k:st[str(fi(i))]=s
 d['loc']=[l for l in d['loc'] if l[0] not in('Chiringuito Trangol','Casa Carmen','Mala Pécora','Divino Beach','La Última','Supermercado Charter')]+[['Chiringuito Trangol',-198.3,-411.4,'bar'],['Casa Carmen',-211,-221,'bar'],['Mala Pécora',235,433,'bar'],['Divino Beach',220,424,'bar'],['La Última',215,448,'bar'],['Supermercado Charter',-271,-316,'bar']]
+d['loc'].append(['Nou Salobre',-61.6,42.2,'bar'])
+# Bloque del Nou Salobre: los salientes del catastro son terrazas (las dibuja salobre.js) y se abre el hueco del local
+UU,NN=(-.8684,.4959),(.4959,.8684)
+def sd(x,z): return ((x+43)*UU[0]+(z-30.4)*UU[1],(x+43)*NN[0]+(z-30.4)*NN[1])
+def xz(s,t): return (-43+UU[0]*s+NN[0]*t,30.4+UU[1]*s+NN[1]*t)
+cu=min((P[j].distance(Point(*xz(12,-3))),j) for j in T.query(Point(*xz(12,-3)).buffer(4)) if B[j][1]=='a' and P[j].area>150)[1];gr=g[cu]
+for i in range(len(B)):
+    if g[i]!=gr or i==cu:continue
+    c=sd(*P[i].centroid.coords[0])
+    if c[0]>24 and c[1]<-3:P[cu]=P[cu].union(P[i].buffer(.06))
+    q=[xz(9.9,-3.1),xz(10.1,-3.1),xz(10.1,-2.9),xz(9.9,-2.9)];B[i][0]=1;B[i][3]=[round(v,2) for w in q for v in w];B[i][4]='1111'
+viejo=list(zip(B[cu][3][::2],B[cu][3][1::2]));fl=B[cu][4];cc=lambda L:sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(L,L[1:]+L[:1]))
+N=P[cu].difference(Polygon([xz(18.7,-5),xz(25.4,-5),xz(25.4,9),xz(18.7,9)]))
+if N.geom_type!='Polygon':N=max(N.geoms,key=lambda q:q.area)
+N=[(round(x,2),round(z,2)) for x,z in Polygon(N.exterior).simplify(.03).exterior.coords[:-1]]
+if (cc(N)>0)!=(cc(viejo)>0):N.reverse()
+from shapely.geometry import LineString
+def fla(a,b):
+    m=Point((a[0]+b[0])/2,(a[1]+b[1])/2);s,t=sd(m.x,m.y)
+    if -.2<s<37 and t>-5.1 and (t>-.2 or 18.6<s<25.5):return '1'
+    return min((LineString([viejo[i],viejo[(i+1)%len(viejo)]]).distance(m),fl[i]) for i in range(len(viejo)))[1]
+B[cu][3]=[v for w in N for v in w];B[cu][4]=''.join(fla(a,b) for a,b in zip(N,N[1:]+N[:1]));st[str(gr)]='sal';print('salobre',cu,gr,B[cu][0],len(N),B[cu][4])
 d.update(b=B,bal=bal,g=g,st=st)
 for b in B:
     if b[1]=='v' and Polygon(list(zip(b[3][::2],b[3][1::2]))).distance(Point(-231,-228))<1: b[6]=1;b[5]='#a8583c' if isinstance(b[5],str) else 0xa8583c;print('chalet',b[5],b[6])

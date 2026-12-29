@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read())
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -171,7 +171,7 @@ P('site/js/game.js',[
  ("  var mk = G.goal && G.goal.r","  if (!G.actn && !A.pcar && !G.talk && P.fall <= 0 && !(G.die > 0)) { var np = near(x, z); if (np) G.actn = { k: 'npc', t: 'Hablar', p: np }; }\n  var mk = G.goal && G.goal.r"),
  ("if (a.k === 'emp') {","if (a.k === 'npc') { if (a.p.star) a.p.star(a.p); else charla(a.p); } else if (a.k === 'emp') {"),
  ("if (it.kill) return poison(); G.cash -= it.p; save();","if (it.kill) return poison(); G.cash -= it.p; save(); if (it.sober) { G.beers = 0; if (G.drunk > 0) G.drunk = .01; else toast(it.n, 'Cuenta de copas a cero', 2.4); Snd.ding(); return; }"),
- ("L: 'L' }","L: 'L', S: 'S' }"),
+ ("L: 'L' }","L: 'L', S: 'S', N: 'N' }"),
  (".concat(blips()).forEach(function (b) {",".concat(STARS.filter(function (p) { return Math.hypot(p.x - x, p.z - z) < 78; }).map(function (p) { return [p.x, p.z, '#d99a00', '★']; }), blips()).forEach(function (b) {"),
  ("blips().forEach(function (b) { lab(","STARS.forEach(function (p) { lab(p.x, p.z, '★ ' + p.nom, '#d99a00', 6); }); blips().forEach(function (b) { lab("),
  ("'Mala Pécora'].forEach(function (n, i)","'Mala Pécora', 'Supermercado Charter'].forEach(function (n, i)"),
@@ -250,4 +250,21 @@ P('site/js/game.js',[
 P('site/js/actors.js',[
  ("  // barba con bigote y patillas;","  set('botella', parts([[cy(.036, .17), 0, .02, 0, '#1f7a3d'], [cy(.014, .1), 0, .15, 0, '#1f7a3d'], [cy(.037, .07), 0, .02, 0, '#e9dfb8'], [cy(.016, .02), 0, .2, 0, '#d8b13a']]));\n  // barba con bigote y patillas;"),
  ("if (k[0] === 'baston') {","if (k[0] === 'botella') { am2.makeRotationX(-.15); am2.setPosition(.23, 1.38 - .58 * Math.cos(p.arm), .58 * Math.sin(p.arm) + .05); am.multiply(am2); } if (k[0] === 'baston') {"),
+])
+
+# ===== decimotercera versión: Nou Salobre, tapas de Iván y mocos en Casa Carmen =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('tapas.js').read()+"\n// ---------- patrullas ----------"),
+ ("s.mike = true; charlyInit(mk);","s.mike = true; charlyInit(mk); ivanInit(mk);"),
+ ("parkedInit(); fotoInit();","parkedInit(); fotoInit(); tapaInit();"),
+ ("if (k === 'q') act(true);","if (k === 'q') act(true); if (k === 'x' && G.actn && G.actn.t3) pegaMoco();"),
+ ("{ if (FO.on) { fotoOff(); return; }","{ if (TA.on) { tapaCierra(); return; } if (FO.on) { fotoOff(); return; }"),
+ ("var nc = !A.pcar && nearCar(); $('bcar')","tapaTick(dt); var nc = !A.pcar && nearCar(); $('bcar')"),
+ ("'Supermercado Charter', 'Camping L’Aventura'].forEach","'Supermercado Charter', 'Camping L’Aventura', 'Nou Salobre'].forEach"),
+])
+P('site/index.html',[
+ ('<button id="bcar" style','<button id="bact3" style="display:none"></button><button id="bcar" style'),
+ ('<button id="go4">Camping</button>','<button id="go4">Camping</button><button id="go5">Nou Salobre</button>'),
+ ('<div id="fade"></div>','<section id="tapas"><div class="scr"><header><b>La tapa de Iván</b><button id="tsa">Salir</button></header><p id="tpi"></p><div id="tpl"><i></i><i></i><i></i></div><div id="tve"></div><div id="tgr"></div><p id="tpr"></p><footer><button id="tot">Otros ingredientes</button><button class="x" id="tse">Servir a Iván</button></footer></div></section><div id="fade"></div>'),
+ ("#set{z-index:6;","#ctx #bact3{background:#6f8f22;box-shadow:0 4px 0 #475c14}#tapas{display:none}#tapas.on{display:flex;position:fixed;inset:0;z-index:5;background:rgba(9,40,58,.72);align-items:center;justify-content:center;padding:calc(10px + var(--t)) 12px calc(10px + var(--b))}#tapas>div{background:var(--tile);color:var(--ink);border-radius:20px;border-bottom:8px solid var(--or);width:min(560px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px}#tapas header,#tapas footer{display:flex;justify-content:space-between;align-items:center;gap:10px}#tapas header b{font:400 25px Shrikhand,Georgia,serif;color:#123a5c}#tapas p{margin:8px 0;font-size:16px;line-height:1.35}#tsa,#tot{min-height:44px;padding:0 14px;border-radius:13px;border:2px solid #123a5c;color:#123a5c;font-weight:700}#tse{flex:1}#tse:disabled{opacity:.45}#tpl{display:flex;justify-content:center;gap:10px;margin:8px auto;padding:9px 20px;width:max-content;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 5px #dfe7ea,0 3px 0 #c9d2d6}#tpl i{font-style:normal;font-size:30px;line-height:38px;width:42px;text-align:center}#tgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tgr button{min-height:76px;border-radius:13px;background:#fff;border:2px solid #dcd5c3;color:inherit;font-size:14px;line-height:1.15;font-weight:500;padding:6px 5px}#tgr button.on{border-color:var(--or);background:#ffe9d2}#tgr i{display:block;font-style:normal;font-size:25px;line-height:31px}#tve{font-size:19px;line-height:1.35;font-weight:700;text-align:center}#tve.si{color:#2f7d45;padding:12px 0}#tve.no{color:#a3341f;padding:12px 0}#tpr{text-align:center;font-weight:500}@media(max-height:430px){#tgr{grid-template-columns:repeat(5,1fr)}#tgr button{min-height:58px;font-size:12px}#tgr i{font-size:20px;line-height:23px}#tapas p{margin:4px 0;font-size:14px}#tpl{margin:3px auto;padding:3px 18px}}#set{z-index:6;"),
 ])
