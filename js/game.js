@@ -28,7 +28,7 @@ function quality() { var low = G.q === 'baja', sh = !low && !(G.q === 'auto' && 
 var EMP, MARK, ARROW, pageMesh = [];
 function ready() {
   A.init(scene); quality();
-  P = A.player = A.newPed({ x: 26, z: 22, h: 2.4, sc: 1, safe: true, cSh: lin('#f08a24'), cPa: lin('#e9dfc8'), cSk: lin('#c98d63'), cHa: lin('#241812') }); P.vy = 0;
+  P = A.player = A.newPed({ x: 26, z: 22, h: 2.4, sc: 1, safe: true, cSh: lin('#f08a24'), cPa: lin('#e9dfc8'), cSk: lin('#c98d63'), cHa: lin('#241812') }); P.vy = 0; starInit();
   var e = W.push(38, 4, .6); EMP = A.newPed({ x: e.x, z: e.z, h: 3.6, sc: .93, safe: true, cSh: lin('#2f6f9f'), cPa: lin('#3a3340'), cSk: lin('#dba884'), cHa: lin('#c9c5c0'), ai: 'race' });
   var g = new T.CylinderGeometry(2.4, 2.4, 9, 24, 1, true); MARK = new T.Mesh(g, new T.MeshBasicMaterial({ map: (function () { var t = tex(canvas(4, 64, function (g) { var q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = q; g.fillRect(0, 0, 4, 64); })); return t; })(), color: 0xff8a1f, transparent: true, side: T.DoubleSide, depthWrite: false, fog: false })); MARK.visible = false; scene.add(MARK);
   makePages(); parkedInit();
@@ -40,7 +40,7 @@ function start() { if (G.state === 'play') return; G.state = 'play'; $('menu').c
 
 // ---------- controles ----------
 var K = {}, joy = { x: 0, y: 0, id: null }, btn = {};
-function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase(); if (k.indexOf('arrow') === 0 || k === ' ') e.preventDefault(); if (d && !K[k] && G.state === 'play') { if (k === 'e' || k === 'enter') act(); if (k === 'q') act(true); if (k === 'f') useCar(); if (k === 'm') bigMap(true); if (k === 'r') Snd.next(); if (k === 'h') horn(); if (k === ' ' && !A.pcar) jump(); } else if (d && k === 'escape') { bigMap(false); closeMenu(); } K[k] = d; }
+function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase(); if (ASK && d && k >= '1' && k <= '4') { choose(+k - 1); return; } if (k.indexOf('arrow') === 0 || k === ' ') e.preventDefault(); if (d && !K[k] && G.state === 'play') { if (k === 'e' || k === 'enter') act(); if (k === 'q') act(true); if (k === 'f') useCar(); if (k === 'm') bigMap(true); if (k === 'r') Snd.next(); if (k === 'h') horn(); if (k === ' ' && !A.pcar) jump(); } else if (d && k === 'escape') { bigMap(false); closeMenu(); } K[k] = d; }
 function pointer() {
   var c = $('c'), lookId = null, lx = 0, ly = 0, J = $('joy'), nub = $('nub');
   function end(e) { if (e.pointerId === lookId) lookId = null; if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; nub.style.transform = ''; } }
@@ -51,7 +51,7 @@ function pointer() {
   function hold(id, k) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); btn[k] = true; b.classList.add('dn'); try { b.setPointerCapture(e.pointerId); } catch (x) { } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { btn[k] = false; b.classList.remove('dn'); }); }); }
   hold('bgas', 'gas'); hold('bbrk', 'brk'); hold('bhand', 'hand'); hold('brun', 'run');
   function tap(id, f) { $(id).addEventListener('click', function (e) { e.preventDefault(); f(); }); }
-  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora'].forEach(function (n, i) { tap('go' + i, function () { var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
+  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora', 'Supermercado Charter'].forEach(function (n, i) { tap('go' + i, function () { var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '').replace('Supermercado ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
   tap('sq', function () { G.q = { auto: 'alta', alta: 'baja', baja: 'auto' }[G.q]; quality(); setTxt(); save(); }); tap('sv', function () { G.vol = G.vol > .6 ? 0 : G.vol ? .7 : .35; Snd.vol(); setTxt(); save(); }); tap('sh', function () { G.hour = (G.hour + 3) % 24; setTxt(); }); tap('sr', function () { closeMenu(); mis = null; clearMission(); respawn(26, 22); }); tap('swipe', function () { if (!G.sure) { G.sure = 1; $('swipe').textContent = '¿Seguro? Pulsa otra vez'; return; } G.cash = 40; G.done = 0; G.pages = {}; save(); location.reload(); });
   $('big').addEventListener('click', mapTap); document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); document.addEventListener('gesturestart', function (e) { e.preventDefault(); }); document.addEventListener('touchmove', function (e) { if (!e.target.closest('.scr')) e.preventDefault(); }, { passive: false }); document.addEventListener('visibilitychange', function () { Snd.mute(document.hidden); K = {}; btn = {}; });
 }
@@ -61,7 +61,7 @@ function clock() { var h = Math.floor(G.hour), m = Math.floor((G.hour - h) * 60)
 
 // ---------- avisos y diálogo ----------
 var tt = 0; function toast(a, b, s) { $('ta').textContent = a; $('tb').textContent = b || ''; $('toast').className = 'on'; tt = s || 4.5; }
-var dq = [], dcb = null; function talk(lines, cb) { dq = lines.slice(); dcb = cb; dlgNext(); } function dlgNext() { if (!dq.length) { $('dlg').className = ''; G.talk = false; var f = dcb; dcb = null; if (f) f(); return; } var l = dq.shift(); G.talk = true; $('dn').textContent = l[0]; $('dt').textContent = l[1]; $('dlg').className = 'on'; }
+var dq = [], dcb = null; function talk(lines, cb) { dq = lines.slice(); dcb = cb; dlgNext(); } function dlgNext() { if (ASK) return; if (!dq.length) { $('dlg').className = ''; G.talk = false; var f = dcb; dcb = null; if (f) f(); return; } var l = dq.shift(); G.talk = true; $('dn').textContent = l[0]; $('dt').textContent = l[1]; $('dlg').className = 'on'; }
 
 // ---------- jugador ----------
 function nearCar() { if (P.y > 1.2) return null; var b = null, bd = 4.2; A.cars.forEach(function (c) { if (c.lock) return; var d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; b = c; } }); return b; }
@@ -87,6 +87,106 @@ function walk(dt) {
   if (G.energy < 100) G.energy += dt * 1.6;
 }
 function respawn(x, z) { if (A.pcar) { P.hide = false; A.pcar.mode = 'left'; A.pcar = null; document.body.classList.remove('drv'); } var h = W.push(x, z, .6); P.x = h.x; P.z = h.z; P.y = 0; P.fall = 0; P.vy = 0; G.energy = 100; setAlert(0); G.bust = 0; A.cars.slice().forEach(function (c) { if (c.mode === 'patrol') A.delCar(c); }); }
+
+// ---------- charlas: vecinos, cotilleos y personajes con estrella ----------
+// Para cambiar lo que cuenta la gente, edita estas listas. n: 1 = sale de noticias o programas municipales reales de 2025-26; 0 = bobada inventada
+var COTIS = [
+  [1, 'Este verano pusieron cine en la playa. Me llevé silla, manta y nevera. De la película no me enteré, pero cené de maravilla.'],
+  [1, 'Han abierto apartamentos turísticos nuevos en la playa. Mi cuñado ya ha llamado para preguntar si la paella va incluida. No va.'],
+  [1, 'Ahora hay media maratón entre los pueblos de playa, la de Platges del Sud. Yo me la estoy preparando: de momento he hecho el recorrido en coche.'],
+  [1, 'Las del club de patinaje han traído medalla de un campeonato de España. Yo me puse unos patines y traje una escayola.'],
+  [1, 'En los Moros i Cristians de julio me vestí de moro. Hacía tanto calor que acabé el desfile hecho un charco.'],
+  [1, 'Hicieron un encuentro de bolillos. Fui pensando que eran de pan. Ahora tengo un tapete.'],
+  [1, 'Hay club de conversación en francés. Fui dos días y ya sé decir «paella» con acento.'],
+  [1, 'En verano hay zumba en la playa, en la zona de la duna. Yo lo sigo desde la terraza, con una horchata. También se suda.'],
+  [1, 'El ayuntamiento organizó una salida a Aqualandia. Volví con la espalda como un salmonete.'],
+  [1, 'En la zona sur, donde estaba el minigolf, hicieron pista de 3x3 y calistenia. Me colgué de una barra y tuvieron que bajarme entre dos.'],
+  [1, 'A la Cursa Popular del año pasado fueron más de ochocientas personas. Yo iba el primero... en la cola del almuerzo.'],
+  [1, 'En septiembre hubo concierto en la plaza la Barca, con el Grup de Danses. Se me fue el pie solo y le pisé el callo a mi suegra.'],
+  [1, 'En invierno somos tres mil y pico. En agosto, veinte mil, y todos aparcan en mi puerta.'],
+  [1, 'La playa vuelve a estar para pasearla. Eso es mérito de mucha gente que se ha dejado la espalda, y hay que decirlo.'],
+  [0, 'Hay una gaviota que roba cruasanes en el paseo. Le han puesto nombre. Dicen que ya acepta pedidos.'],
+  [0, 'Mi vecino ha puesto chorizo en la paella. No hemos llamado a la policía, pero lo hemos hablado.'],
+  [0, 'Llevo tres años buscando aparcamiento en Neptú. Ya me llega el correo al coche.'],
+  [0, 'Dicen que en la rotonda hay un señor que lleva desde agosto dando vueltas. Que no encuentra la salida de Gandia.'],
+  [0, 'He visto un pulpo en la orilla con mejor bronceado que yo. Y no se había puesto crema.'],
+  [0, 'La sombrilla de mi suegro salió volando en julio. En Ibiza la están usando.'],
+  [0, 'En el Charter me he encontrado a medio pueblo. He entrado a por pan y he salido con tres bautizos y una comunión.'],
+  [0, 'Yo no soy cotilla. A mí me lo cuentan y yo solo lo reparto.'],
+  [0, 'Las naranjas de este año están tan buenas que mi marido les habla. A mí no.'],
+  [0, 'Han visto a uno conduciendo un buggy por la playa como un loco. ¿No serías tú?'],
+  [0, 'Me apunté a pádel. He perdido cuatro pelotas, dos amigos y una muela.'],
+  [0, 'El levante de ayer me ha cambiado las macetas con la vecina. Salgo ganando.'],
+  [0, 'Si te comes doce pastissets no pasa nada. Lo sé porque voy por el once.'],
+  [0, 'La tía Empar dice que su secreto es poner menos agua. Mi secreto es comer en casa de la tía Empar.'],
+  [0, 'Los de Gandia dicen que su playa es mejor. Los de Gandia vienen aquí a aparcar.'],
+  [0, 'Ayer vi salir el sol en la playa. No madrugué: es que no me había acostado.'],
+  [0, 'Un alemán me preguntó por el centro histórico. Le enseñé mi garaje.'],
+  [0, 'Cuidado con Trangol: vas a por unos kikos y vuelves tres horas después y sin zapatos.']
+];
+var SALUDO = ['Bon dia! Tú no eres de aquí, ¿no?', 'Xe, qué susto. Dime.', '¡Hombre! Te estaba buscando. Bueno, a ti no, a cualquiera.', 'Acércate, que esto no se puede decir alto.', 'Tengo prisa. Bueno, no tengo.', 'Ai, fill, ¿te has enterado?', '¿Tienes un minuto? Yo tengo la tarde entera.', 'Mira, justo lo estaba comentando.'];
+var ADEU = ['Hala, a pasear. Y come algo, que estás en los huesos.', 'Adéu! No digas que te lo he contado yo.', 'Au, cacau!', 'Vete, vete, que se me quema el arroz.', 'Cuando quieras más, aquí estoy. Siempre estoy aquí.'];
+var CIERTO = ['Y tan cierto. Salió en las noticias y en el programa de actos.', 'Eso es verdad verdadera. Lo mío ya lo he adornado un poco.'], TROLA = ['Me lo ha dicho mi prima, que se lo dijo la de la farmacia. Más verdad, imposible.', 'Verdad, verdad... Digamos que podría haber pasado.', 'Si no es verdad, merecía serlo.'];
+var NOMS = ['Vicent', 'Amparo', 'Toni', 'Fina', 'Batiste', 'Conxa', 'Quique', 'Loles', 'Ximo', 'Remei', 'Nelo', 'Pura', 'Salva', 'Tere', 'Paco', 'Marisa', 'Rafa', 'Encarna', 'Voro', 'Lurdes'];
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+var ASK = null, baraja = [], STARS = [];
+function ask(who, text, ops) { G.talk = true; ASK = ops; $('dn').textContent = who; $('dt').textContent = text; $('dlg').className = 'on ask'; var o = $('ops'); o.innerHTML = ''; ops.forEach(function (q, i) { var b = document.createElement('button'); b.textContent = (touch ? '' : (i + 1) + ' · ') + q[0]; b.addEventListener('click', function (e) { e.stopPropagation(); choose(i); }); o.appendChild(b); }); o.className = 'on'; }
+function choose(i) { var q = ASK && ASK[i]; if (!q) return; ASK = null; $('ops').className = ''; $('dlg').className = ''; G.talk = false; if (q[1]) q[1](); }
+function coti() { if (!baraja.length) { baraja = COTIS.slice(); for (var i = baraja.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = baraja[i]; baraja[i] = baraja[j]; baraja[j] = t; } } return baraja.pop(); }
+function charla(p) {
+  G.who = p; p.nom = p.nom || pick(NOMS); var c;
+  function fin() { G.who = null; } function adeu() { talk([[p.nom, pick(ADEU)]], fin); }
+  function sigue(pre) { c = coti(); ask(p.nom, (pre ? pre + ' ' : '') + c[1], [['¿Eso es verdad?', function () { ask(p.nom, pick(c[0] ? CIERTO : TROLA), [['Cuéntame otra', function () { sigue(''); }], ['Me voy', adeu]]); }], ['¿Y qué más se cuenta?', function () { sigue(''); }], ['Me voy, que tengo prisa', adeu]]); }
+  sigue(p.met ? '¿Otra vez tú? Pues mira:' : pick(SALUDO)); p.met = true;
+}
+function near(x, z) { var b = null, bd = 2.3; A.peds.forEach(function (p) { if (p === P || p === EMP || p.hide || p.star || p.fall > 0 || p.fear > 0 || p.swim || !(p.ai === 'walk' || p.ai === 'beach' || p.ai === 'club')) return; var d = Math.hypot(p.x - x, p.z - z); if (d < bd && Math.abs(p.y - P.y) < 1) { bd = d; b = p; } }); return b; }
+function starNear(x, z) { for (var i = 0; i < STARS.length; i++) { var p = STARS[i]; if (!(p.sw > 0) && Math.hypot(p.x - x, p.z - z) < 2.8 && Math.abs(p.y - P.y) < 1) return p; } return null; }
+
+// Mari Tormenta: atiende La Última y sale corriendo a recibirte
+function mari(p) {
+  G.who = p; p.cool = 45; p.run = false; function fin() { G.who = null; p.cool = 45; }
+  ask('Mari Tormenta', pick(['¡Cariñooo! ¡Por fin! Un traguito de la botella especial, que la he abierto para ti. ¿Y Javi? ¿Dónde está Javi?', '¡Ay, qué alegría verte! Toma, bebe, que es digestivo. Oye, ¿y Javi? ¿No ha venido Javi?', '¡Tú! ¡Ven aquí! Botella especial, invita la casa. ¿Has visto a Javi? Le tengo guardado un taburete desde agosto.']), [
+    ['Venga, un trago', function () { G.who = null; p.cool = 60; poison(); }],
+    ['Javi no ha podido venir', function () { ask('Mari Tormenta', pick(['¿Otra vez? La semana pasada tenía médico, la otra se le había muerto el pez. Dile que ese pez lleva muerto tres veces.', 'Pues dile que le quiero y que me debe catorce euros. En ese orden no: al revés.', 'Javi siempre igual. Vino a por hielo en julio y aún lo estoy esperando. ¿Te pongo lo suyo a ti?']), [['Pónmelo', function () { G.who = null; p.cool = 60; poison(); }], ['Mejor otro día', function () { talk([['Mari Tormenta', 'Tú te lo pierdes, corazón. Y si ves a Javi, me lo traes de la oreja.']], fin); }]]); }],
+    ['No, gracias, que conduzco', function () { talk([['Mari Tormenta', 'Responsable y guapo, qué desperdicio. ¡Pues dame dos besos y tráeme a Javi!']], fin); }]
+  ]);
+}
+// El Capità Bufa: viejo buzo con bastón, de lengua larga y mano más larga
+var BUFA = ['¿Tú eres de putas o de gin-tonics? Yo gasté media herencia en las dos cosas. La otra media la malgasté.', 'En los ochenta me metí de todo. Ahora me meto en la cama a las nueve y también veo cosas.', '¿Nos vamos de farra? Conozco un puticlub buenísimo. Cerró en el noventa y cuatro, pero yo sigo teniendo mesa.', 'Me dijeron que las drogas me iban a dejar tonto. Se equivocaron: tonto ya venía de casa.', 'Cuarenta años buceando y lo más hondo que he bajado ha sido un after en Cullera.', 'El médico me ha quitado el tabaco, el alcohol y el puterío. Le he quitado yo a él el saludo.'];
+function bufa(p) {
+  G.who = p; function fin() { G.who = null; } function palo(prob, no) { return function () { if (Math.random() < prob) { G.who = null; p.sw = .75; } else ronda(no); }; }
+  function ronda(pre) { p.li = p.li === undefined ? Math.floor(Math.random() * BUFA.length) : (p.li + 1) % BUFA.length; ask('Capità Bufa', (pre ? pre + ' ' : '') + BUFA[p.li], [
+    [pick(['Cuente, cuente, capitán', 'Qué vida la suya']), palo(.15, pick(['Así me gusta, juventud con oído.', 'Tú sí que sabes.']))],
+    [pick(['¿A su edad? ¡Pero si no puede ni con el bastón!', 'Eso se lo está inventando']), palo(.65, pick(['Te libras porque me he quedado sin aire.', 'Repite eso, que no llevo el oído puesto.']))],
+    [pick(['Eso no está bien, abuelo', 'Me voy, que me esperan']), palo(.4, pick(['¿Dónde vas? Si no he empezado.', 'Bah. Siéntate, que aún no has oído la buena.']))],
+    ['Adiós, capitán', function () { talk([['Capità Bufa', 'Eso, huye. Todos huís. ¡Y tráeme una cazalla!']], fin); }]
+  ]); }
+  ronda('');
+}
+function starInit() {
+  var o = W.arena, q = o.at(2, -23.6), t = tex(canvas(128, 128, function (g) { g.translate(64, 66); g.beginPath(); for (var i = 0; i < 10; i++) { var a = i * .6283 - 1.5708, r = i % 2 ? 24 : 56; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#8a4b00'; g.stroke(); g.fillStyle = '#ffd23f'; g.fill(); }));
+  function mk(e, f, n) { var p = A.newPed(e); p.star = f; p.nom = n; p.safe = p.keep = true; p.ai = 'star'; p.hx = p.x; p.hz = p.z; p.spr = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false })); p.spr.scale.set(.62, .62, 1); scene.add(p.spr); STARS.push(p); return p; }
+  var m = mk({ x: q[0], z: q[1], y: o.H1, h: Math.atan2(o.nx, o.nz), sc: 1.1, cSh: lin('#e0245e'), cPa: lin('#2a1a30'), cSk: lin('#e8b48f'), cHa: lin('#ffd23f') }, mari, 'Mari Tormenta'); m.acc = [['peluca', lin('#ffd23f')], ['falda', lin('#e0245e')], ['abanico']]; m.up = true;
+  var h = W.push(BUFA_AT[0], BUFA_AT[1], .8), c = mk({ x: h.x, z: h.z, h: 1, sc: .95, cSh: lin('#29435c'), cPa: lin('#3a3f45'), cSk: lin('#d39a72'), cHa: lin('#e6e4df') }, bufa, 'Capità Bufa'); c.acc = [['buzo'], ['baston']];
+}
+var BUFA_AT = [-183, -345];
+function gente(dt, x, z) {
+  if (G.talk && G.who) G.who.hold = .4; else if (!G.talk) G.who = null;
+  STARS.forEach(function (p) {
+    var dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); p.spr.position.set(p.x, p.y + 2.45 + Math.sin(G.t * 2.4) * .07, p.z); p.spr.visible = Math.hypot(x - p.x, z - p.z) < 130;
+    if (p.up) {
+      p.cool = Math.max(0, (p.cool || 0) - dt); var see = !A.pcar && P.y > 3 && d < 24 && !(G.die > 0) && !G.talk && !(p.cool > 0) && P.fall <= 0; p.arm = p.run ? 2.6 : .8 + Math.sin(G.t * 3) * .5;
+      if (see && !p.run) { p.run = true; toast('¡Que viene Mari Tormenta!', 'Y trae la botella', 2.4); Snd.ding(); } if (!see && d > 26 || P.y < 2) p.run = false;
+      var tx = p.run ? P.x : p.hx, tz = p.run ? P.z : p.hz, sp = p.run ? 5.6 : 1.5, D = Math.hypot(tx - p.x, tz - p.z), stop = p.run ? 1.4 : .3;
+      if (p.run && D < 1.9 && !G.talk) { p.sp = 0; mari(p); return; }
+      if (p.hold > 0) { p.hold -= dt; p.sp = 0; p.h += angDiff(to, p.h) * Math.min(1, dt * 8); return; }
+      if (D > stop) { var a = Math.atan2(tx - p.x, tz - p.z), ox = p.x, oz = p.z; if (p.det > 0) { p.det -= dt; a += p.ds * 1.25; } p.h += angDiff(a, p.h) * Math.min(1, dt * 9); var k = W.pushY(p.x + Math.sin(a) * sp * dt, p.z + Math.cos(a) * sp * dt, .34, p.y); p.x = k.x; p.z = k.z; if (Math.hypot(p.x - ox, p.z - oz) < sp * dt * .4 && !(p.det > 0)) { p.det = .45; p.ds = Math.random() < .5 ? 1 : -1; } p.sp = sp; } else { p.sp = 0; if (d < 12 && P.y > 3) p.h += angDiff(to, p.h) * Math.min(1, dt * 5); }
+    } else {
+      p.sp = 0; p.y = W.height(p.x, p.z); if (d < 9) p.h += angDiff(to, p.h) * Math.min(1, dt * 4);
+      if (p.sw > 0) { var b = p.sw; p.sw -= dt; p.arm = p.sw > .3 ? 2.7 : Math.max(.2, 2.7 * p.sw / .3); if (b > .2 && p.sw <= .2 && d < 3.4 && P.fall <= 0) { G.energy = Math.max(0, G.energy - 18); P.fall = .15; P.ft = .9; P.kx = dx / (d || 1) * 3; P.kz = dz / (d || 1) * 3; shake = .3; Snd.crash(7); toast('¡Bastonazo!', '−18 de salud. ' + pick(['Por listo.', 'Y porque te tiene cariño.', 'El capitán no ha perdido puntería.']), 3); } } else p.arm = .12;
+    }
+  });
+}
 
 // ---------- patrullas ----------
 function raise(n) { if (n > G.alert) { setAlert(n); toast('La patrulla te busca', 'Piérdelos de vista hasta que se apaguen las luces', 3.4); } G.cool = 0; }
@@ -151,8 +251,8 @@ function act(two) {
   if (G.die > 0) return;
   if (two && (!G.actn || !G.actn.t2)) return;
   if (G.talk) return dlgNext(); if (G.state !== 'play') return;
-  var a = G.actn; if (!a) return; if (a.k === 'emp') { if (G.done >= MIS.length) return talk([['Tía Empar', Object.keys(G.pages).length < pageMesh.length ? 'Aún faltan páginas de la libreta, xiquet. Mira en los locales y en las esquinas del pueblo.' : 'La receta está completa. ¿Quieres que te diga el secreto? Menos agua.']]); var m = MIS[G.done]; talk(m.say, function () { mis = m; toast(m.n, 'Encargo ' + (G.done + 1) + ' de ' + MIS.length, 3); m.go(); }); }
-  else if (a.k === 'carta') { var it = a.m[two ? 1 : 0]; if (G.cash < it.p) return toast('No te llega', 'Cuesta ' + it.p + ' €', 2); if (it.h && G.energy >= 99) return toast('Tienes la salud al máximo', 'Guarda el hambre para luego', 2.2); if (it.kill) return poison(); G.cash -= it.p; save(); if (it.hurt) { G.energy = Math.max(0, G.energy - it.hurt); beer(it.n); if (!(G.drunk > 0)) toast(it.n, '−' + it.hurt + ' de salud. Llevas ' + G.beers + ' de ' + LIMIT, 2.6); } else if (it.h) { G.energy = Math.min(100, G.energy + it.h); Snd.ding(); toast(it.n, '+' + it.h + ' de salud', 2.4); } else beer(it.n); }
+  var a = G.actn; if (!a) return; if (a.k === 'npc') { if (a.p.star) a.p.star(a.p); else charla(a.p); } else if (a.k === 'emp') { if (G.done >= MIS.length) return talk([['Tía Empar', Object.keys(G.pages).length < pageMesh.length ? 'Aún faltan páginas de la libreta, xiquet. Mira en los locales y en las esquinas del pueblo.' : 'La receta está completa. ¿Quieres que te diga el secreto? Menos agua.']]); var m = MIS[G.done]; talk(m.say, function () { mis = m; toast(m.n, 'Encargo ' + (G.done + 1) + ' de ' + MIS.length, 3); m.go(); }); }
+  else if (a.k === 'carta') { var it = a.m[two ? 1 : 0]; if (G.cash < it.p) return toast('No te llega', 'Cuesta ' + it.p + ' €', 2); if (it.h && G.energy >= 99) return toast('Tienes la salud al máximo', 'Guarda el hambre para luego', 2.2); if (it.kill) return poison(); G.cash -= it.p; save(); if (it.sober) { G.beers = 0; if (G.drunk > 0) G.drunk = .01; else toast(it.n, 'Cuenta de copas a cero', 2.4); Snd.ding(); return; } if (it.hurt) { G.energy = Math.max(0, G.energy - it.hurt); beer(it.n); if (!(G.drunk > 0)) toast(it.n, '−' + it.hurt + ' de salud. Llevas ' + G.beers + ' de ' + LIMIT, 2.6); } else if (it.h) { G.energy = Math.min(100, G.energy + it.h); Snd.ding(); toast(it.n, '+' + it.h + ' de salud', 2.4); } else beer(it.n); }
   else if (a.k === 'shop') { if (G.cash < a.p) return toast('No te llega', 'Cuesta ' + a.p + ' €', 2); G.cash -= a.p; G.energy = 100; Snd.ding(); if (a.g) { G.sugar = 40; toast('Helado de turrón', 'Corres más rápido durante un rato', 3); } else toast('Arròs del senyoret', 'Energía al máximo', 3); save(); }
 }
 // Alhambras y Mahous suman en la misma cuenta: a partir de la sexta, un minuto de controles locos
@@ -209,7 +309,7 @@ function blips() { var L = []; if (!mis && G.done <= MIS.length) L.push([EMP.x, 
 function minimap(x, z, h) {
   var c = $('mc'), s = c.width, g = mctx || (mctx = c.getContext('2d')), k = s / (A.pcar ? 260 : 170), M = W.mini, B = W.map.box; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4fa9c9'; g.fillRect(0, 0, s, s); g.translate(s / 2, s * .6); g.rotate(G.yaw); g.scale(k, k); g.translate(-x, -z); g.drawImage(M, B[0], B[2], B[1] - B[0], B[3] - B[2]);
   if (G.gps) { g.strokeStyle = '#e8740c'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); G.gps.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.stroke(); }
-  var ca = Math.cos(G.yaw), sa = Math.sin(G.yaw); g.setTransform(1, 0, 0, 1, 0, 0); W.locs.filter(function (l) { return l.m && Math.hypot(l.x - x, l.z - z) < 78; }).map(function (l) { return [l.x, l.z, '#b5402b', { C: 'C', T: 'T', M: 'M', D: 'D', L: 'L' }[l.n.replace('Chiringuito ', '')[0]]]; }).concat(blips()).forEach(function (b) { var dx = (b[0] - x) * k, dz = (b[1] - z) * k, X = dx * ca - dz * sa, Y = dx * sa + dz * ca, cx = s / 2, cy = s * .6, r = Math.hypot(X, Y + s * .1), R = s * .43; X += cx; Y += cy; if (r > R) { X = cx + (X - cx) * R / r; Y = s / 2 + (Y - s / 2) * R / r; } g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, s * .052, 0, 7); g.fill(); g.fillStyle = b[2]; g.beginPath(); g.arc(X, Y, s * .04, 0, 7); g.fill(); if (b[3]) { g.fillStyle = '#fff'; g.font = '700 ' + s * .06 + 'px Rubik,sans-serif'; g.textAlign = 'center'; g.fillText(b[3], X, Y + s * .022); } });
+  var ca = Math.cos(G.yaw), sa = Math.sin(G.yaw); g.setTransform(1, 0, 0, 1, 0, 0); W.locs.filter(function (l) { return l.m && Math.hypot(l.x - x, l.z - z) < 78; }).map(function (l) { return [l.x, l.z, '#b5402b', { C: 'C', T: 'T', M: 'M', D: 'D', L: 'L', S: 'S' }[l.n.replace('Chiringuito ', '')[0]]]; }).concat(STARS.filter(function (p) { return Math.hypot(p.x - x, p.z - z) < 78; }).map(function (p) { return [p.x, p.z, '#d99a00', '★']; }), blips()).forEach(function (b) { var dx = (b[0] - x) * k, dz = (b[1] - z) * k, X = dx * ca - dz * sa, Y = dx * sa + dz * ca, cx = s / 2, cy = s * .6, r = Math.hypot(X, Y + s * .1), R = s * .43; X += cx; Y += cy; if (r > R) { X = cx + (X - cx) * R / r; Y = s / 2 + (Y - s / 2) * R / r; } g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, s * .052, 0, 7); g.fill(); g.fillStyle = b[2]; g.beginPath(); g.arc(X, Y, s * .04, 0, 7); g.fill(); if (b[3]) { g.fillStyle = '#fff'; g.font = '700 ' + s * .06 + 'px Rubik,sans-serif'; g.textAlign = 'center'; g.fillText(b[3], X, Y + s * .022); } });
   g.translate(s / 2, s * .6); g.rotate(G.yaw - h + Math.PI); g.scale(1, 1); g.fillStyle = '#fff'; g.strokeStyle = '#123a5c'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -s * .06); g.lineTo(s * .042, s * .045); g.lineTo(0, s * .024); g.lineTo(-s * .042, s * .045); g.closePath(); g.stroke(); g.fill();
 }
 function bigMap(on) { if (G.state !== 'play') return; G.pause = on; $('map').className = on ? 'on' : ''; if (!on) { last = performance.now(); return; } drawBig(); setTimeout(function () { var m = A.pcar || P, w = $('mapw'), c = $('big'), B = W.map.box, sc = c.clientWidth / (B[1] - B[0]); w.scrollLeft = (m.x - B[0]) * sc - w.clientWidth / 2; w.scrollTop = (m.z - B[2]) * sc - w.clientHeight / 2; }, 30); }
@@ -218,7 +318,7 @@ function drawBig() {
   if (G.gps) { g.strokeStyle = '#e8740c'; g.lineWidth = 8; g.beginPath(); G.gps.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.stroke(); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; var seen = {}; W.map.w.forEach(function (w) { if (!w.n || w.len < 70) return; var q = W.wayAt(w, w.len / 2), kk = w.n; if (seen[kk] && seen[kk].some(function (p) { return Math.hypot(p[0] - q.x, p[1] - q.z) < 420; })) return; (seen[kk] = seen[kk] || []).push([q.x, q.z]); var a = Math.atan2(q.dz, q.dx); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; g.save(); g.translate(q.x, q.z); g.rotate(a); g.font = '500 9px Rubik,sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,253,247,.95)'; g.strokeText(w.n, 0, 0); g.fillStyle = '#4a4238'; g.fillText(w.n, 0, 0); g.restore(); });
   var li = 0; function lab(x, z, t, col, r) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, z, r + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); if (t) { var ly = z + (li++ % 2 ? r + 8 : -r - 7); g.font = '700 9.5px Rubik,sans-serif'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.strokeText(t, x, ly); g.fillStyle = '#23313d'; g.fillText(t, x, ly); } }
-  W.locs.forEach(function (l) { lab(l.x, l.z, l.n, l.k === 'gel' ? '#1d7f9c' : l.k === 'rest' || l.k === 'bar' ? '#b5402b' : '#3d7a4a', 4.5); }); blips().forEach(function (b) { lab(b[0], b[1], b[3] === 'E' ? 'Tía Empar' : b[3] === 'T' ? 'Pasajero' : '', b[2], 8); }); var m = A.pcar || P; lab(m.x, m.z, 'Tú', '#123a5c', 8);
+  W.locs.forEach(function (l) { lab(l.x, l.z, l.n, l.k === 'gel' ? '#1d7f9c' : l.k === 'rest' || l.k === 'bar' ? '#b5402b' : '#3d7a4a', 4.5); }); STARS.forEach(function (p) { lab(p.x, p.z, '★ ' + p.nom, '#d99a00', 6); }); blips().forEach(function (b) { lab(b[0], b[1], b[3] === 'E' ? 'Tía Empar' : b[3] === 'T' ? 'Pasajero' : '', b[2], 8); }); var m = A.pcar || P; lab(m.x, m.z, 'Tú', '#123a5c', 8);
 }
 function mapTap(e) { var c = $('big'), r = c.getBoundingClientRect(), B = W.map.box, x = B[0] + (e.clientX - r.left) / r.width * (B[1] - B[0]), z = B[2] + (e.clientY - r.top) / r.height * (B[3] - B[2]); if (G.way && Math.hypot(G.way[0] - x, G.way[1] - z) < 40) { G.way = null; G.gps = null; } else { var w = W.nearWay(x, z, true); G.way = w ? [w.x, w.z] : [x, z]; } G.gt = 0; gpsTick(1); drawBig(); }
 function gpsTick(dt) { G.gt = (G.gt || 0) - dt; if (G.gt > 0) return; G.gt = 1.4; var t = G.way || (G.goal && [G.goal.x, G.goal.z]), m = A.pcar || P; if (!t) { G.gps = null; return; } var d = Math.hypot(t[0] - m.x, t[1] - m.z); if (d < 25) { G.gps = null; if (G.way && d < 14) G.way = null; return; } var r = W.route(m.x, m.z, t[0], t[1]); r = r.slice(W.onPath(r, m.x, m.z)); r.unshift([m.x, m.z]); G.gps = r; }
@@ -263,7 +363,8 @@ function tick(dt) {
   A.collide(EV); patrols(dt, x, z); if (mis && !G.talk) mis.up(dt); taxi(dt, x, z); pagesTick(x, z); drunkTick(dt); G.heat = Math.max(0, (G.heat || 0) - dt * .06); G.sugar = Math.max(0, (G.sugar || 0) - dt);
   if (G.energy <= 0) { G.energy = 1; fade(function () { var q = ll(97470, 14460); respawn(q[0], q[1]); G.cash = Math.max(0, G.cash - 20); toast('Te has despertado en el consultorio', 'La cura son 20 €', 4); if (mis) failM('Necesitabas un descanso'); }); }
   // acciones de contexto
-  G.actn = null; if (!A.pcar && !G.talk) { if (!mis && !(G.tx && G.tx.on) && Math.hypot(EMP.x - x, EMP.z - z) < 3.6) G.actn = { k: 'emp', t: 'Hablar' }; else W.locs.forEach(function (l) { if (l.m) { if ((l.up ? P.y > 3 : P.y < 3) && (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 5; })) G.actn = { k: 'carta', t: price(l.m[0]), t2: price(l.m[1]), m: l.m }; return; } if ((l.k === 'gel' || l.k === 'rest') && (Math.hypot(l.x - x, l.z - z) < 13 || (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 3; }))) G.actn = { k: 'shop', t: l.k === 'gel' ? 'Helado 3 €' : 'Comer 12 €', p: l.k === 'gel' ? 3 : 12, g: l.k === 'gel' }; }); }
+  gente(dt, x, z); G.actn = null; if (!A.pcar && !G.talk) { var sn0 = starNear(x, z); if (sn0) G.actn = { k: 'npc', t: 'Hablar', p: sn0 }; else if (!mis && !(G.tx && G.tx.on) && Math.hypot(EMP.x - x, EMP.z - z) < 3.6) G.actn = { k: 'emp', t: 'Hablar' }; else W.locs.forEach(function (l) { if (l.m) { if ((l.up ? P.y > 3 : P.y < 3) && (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 5; })) G.actn = { k: 'carta', t: price(l.m[0]), t2: price(l.m[1]), m: l.m }; return; } if ((l.k === 'gel' || l.k === 'rest') && (Math.hypot(l.x - x, l.z - z) < 13 || (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 3; }))) G.actn = { k: 'shop', t: l.k === 'gel' ? 'Helado 3 €' : 'Comer 12 €', p: l.k === 'gel' ? 3 : 12, g: l.k === 'gel' }; }); }
+  if (!G.actn && !A.pcar && !G.talk && P.fall <= 0 && !(G.die > 0)) { var np = near(x, z); if (np) G.actn = { k: 'npc', t: 'Hablar', p: np }; }
   var mk = G.goal && G.goal.r ? G.goal : !mis && !(G.tx && G.tx.on) ? G.tx && A.pcar ? G.tx.p : Math.hypot(EMP.x - x, EMP.z - z) > 4 ? EMP : null : null; MARK.visible = !!mk; if (mk) { MARK.position.set(mk.x, W.height(mk.x, mk.z) + 4.4, mk.z); var q = mk === EMP || G.tx && mk === G.tx.p ? .45 : clamp(mk.r / 5, .7, 2.6); MARK.scale.set(q, 1, q); MARK.rotation.y = G.t; MARK.material.opacity = .55 + .2 * Math.sin(G.t * 4); }
   camera(dt); W.setTime(G.hour, m, G.t); W.update(x, z, G.far); fx(dt); A.draw(dt, cam.position, W.night, G.t); if (!G.pause) { gpsTick(dt); hud(dt, x, z); Snd.tick(dt); }
 }

@@ -161,3 +161,29 @@ P('site/js/actors.js',[
  ("// ---------- coches ----------",open('club.js').read()+"\n// ---------- coches ----------"),
  ("  initPeds(scene);\n","  initPeds(scene); initAcc(scene);\n"),
 ])
+
+# ===== sexta versión: hablar con la gente, personajes con estrella y el Charter =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('gente.js').read()+"\n// ---------- patrullas ----------"),
+ ("function dlgNext() { if (!dq.length)","function dlgNext() { if (ASK) return; if (!dq.length)"),
+ ("function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase();","function key(e) { var d = e.type === 'keydown', k = e.key.toLowerCase(); if (ASK && d && k >= '1' && k <= '4') { choose(+k - 1); return; }"),
+ ("G.actn = null; if (!A.pcar && !G.talk) { if (!mis","gente(dt, x, z); G.actn = null; if (!A.pcar && !G.talk) { var sn0 = starNear(x, z); if (sn0) G.actn = { k: 'npc', t: 'Hablar', p: sn0 }; else if (!mis"),
+ ("  var mk = G.goal && G.goal.r","  if (!G.actn && !A.pcar && !G.talk && P.fall <= 0 && !(G.die > 0)) { var np = near(x, z); if (np) G.actn = { k: 'npc', t: 'Hablar', p: np }; }\n  var mk = G.goal && G.goal.r"),
+ ("if (a.k === 'emp') {","if (a.k === 'npc') { if (a.p.star) a.p.star(a.p); else charla(a.p); } else if (a.k === 'emp') {"),
+ ("if (it.kill) return poison(); G.cash -= it.p; save();","if (it.kill) return poison(); G.cash -= it.p; save(); if (it.sober) { G.beers = 0; if (G.drunk > 0) G.drunk = .01; else toast(it.n, 'Cuenta de copas a cero', 2.4); Snd.ding(); return; }"),
+ ("L: 'L' }","L: 'L', S: 'S' }"),
+ (".concat(blips()).forEach(function (b) {",".concat(STARS.filter(function (p) { return Math.hypot(p.x - x, p.z - z) < 78; }).map(function (p) { return [p.x, p.z, '#d99a00', '★']; }), blips()).forEach(function (b) {"),
+ ("blips().forEach(function (b) { lab(","STARS.forEach(function (p) { lab(p.x, p.z, '★ ' + p.nom, '#d99a00', 6); }); blips().forEach(function (b) { lab("),
+ ("'Mala Pécora'].forEach(function (n, i)","'Mala Pécora', 'Supermercado Charter'].forEach(function (n, i)"),
+ ("n.replace('Chiringuito ', ''))","n.replace('Chiringuito ', '').replace('Supermercado ', ''))"),
+])
+g=open('site/js/game.js').read(); i=g.index("P.vy = 0;",g.index("P = A.player = A.newPed"))+len("P.vy = 0;"); g=g[:i]+" starInit();"+g[i:]; open('site/js/game.js','w').write(g)
+P('site/js/actors.js',[
+ ("  var tx, tz, sp = 0, i;\n","  if (p.ai === 'star') return;\n  if (p.hold > 0) { p.hold -= dt; p.sp = 0; var pl = A.player; p.h += angDiff(Math.atan2(pl.x - p.x, pl.z - p.z), p.h) * Math.min(1, dt * 8); p.arm = Math.max(0, Math.sin(p.hold * 9 + performance.now() * .004)) * .9; return; }\n  var tx, tz, sp = 0, i;\n"),
+])
+P('site/index.html',[
+ ('<button id="go2">C. C. Arena</button>','<button id="go2">C. C. Arena</button><button id="go3">Charter</button>'),
+ ('<button id="dlg">','<div id="dw"><button id="dlg">'),
+ ('<i>Continuar</i></button>','<i>Continuar</i></button><div id="ops"></div></div>'),
+ ("#dlg i{","#dw{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));z-index:3;display:flex;flex-direction:column;gap:8px}#dw #dlg{position:static;transform:none;width:100%}#dlg.ask i{display:none}#ops{display:none;flex-direction:column;gap:8px}#ops.on{display:flex}#ops button{min-height:48px;padding:8px 16px;border-radius:14px;background:#fff6e4;color:#123a5c;font-weight:700;font-size:16px;line-height:1.2;text-align:left;box-shadow:0 3px 0 rgba(18,58,92,.5)}#dlg i{"),
+])

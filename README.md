@@ -20,11 +20,15 @@ Después, abre `http://localhost:8000`.
 | Subir o bajar del coche | Botón | F |
 | Primera acción (comer, beber) | Botón naranja | E |
 | Segunda acción | Botón verde | Q |
+| Hablar con alguien | Acércate y pulsa «Hablar» | E |
+| Elegir respuesta | Toca la frase | 1 a 4 |
 
 ## Carpetas
 
 - `index.html`, `js/`, `map.json`, `ground.png`, `o/`: el juego, listo para servir.
 - `fuente/`: el código del que sale. Cambia los archivos de ahí y ejecuta `fuente/generar.sh`; lo que edites a mano en `js/` se pierde al regenerar.
+
+Lo que cuentan los vecinos está en `fuente/gente.js`, en la lista `COTIS`.
 
 ## Datos
 
@@ -34,4 +38,4 @@ Después, abre `http://localhost:8000`.
 
 ## Aviso
 
-Es una obra de ficción sin relación con los negocios que aparecen. Cartas, precios, interiores y efectos de las bebidas son inventados.
+Es una obra de ficción sin relación con los negocios que aparecen. Todos los personajes son inventados. Cartas, precios, interiores y efectos de las bebidas son inventados.
