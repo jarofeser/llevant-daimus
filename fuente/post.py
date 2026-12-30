@@ -105,6 +105,23 @@ def fla(a,b):
     if -.2<s<37 and t>-5.1 and (t>-.2 or 18.6<s<25.5):return '1'
     return min((LineString([viejo[i],viejo[(i+1)%len(viejo)]]).distance(m),fl[i]) for i in range(len(viejo)))[1]
 B[cu][3]=[v for w in N for v in w];B[cu][4]=''.join(fla(a,b) for a,b in zip(N,N[1:]+N[:1]));st[str(gr)]='sal';print('salobre',cu,gr,B[cu][0],len(N),B[cu][4])
+d['loc'].append(['El Portal',-20.2,9.6,'bar'])
+# El Portal: se vacía la esquina del edificio (la levanta portal.js) y se quitan sus dos balcones del catastro
+def st2(x,z): return (-(x+16.9)*.505-(z-16.6)*.863,(x+16.9)*.863-(z-16.6)*.505)
+def xy2(s,t): return (-16.9-.505*s+.863*t,16.6-.863*s-.505*t)
+c2=[i for i in range(len(B)) if B[i][2]=='Artiamis' and P[i].distance(Point(*xy2(1,3)))<2][0];V2=list(zip(B[c2][3][::2],B[c2][3][1::2]));f2=B[c2][4]
+N=Polygon(V2).difference(Polygon([xy2(-3,-3),xy2(10.35,-3),xy2(10.35,8),xy2(-3,8)]))
+if N.geom_type!='Polygon':N=max(N.geoms,key=lambda q:q.area)
+N=[(round(x,2),round(z,2)) for x,z in Polygon(N.exterior).simplify(.03).exterior.coords[:-1]]
+if (cc(N)>0)!=(cc(V2)>0):N.reverse()
+def fl2(a,b):
+    m=Point((a[0]+b[0])/2,(a[1]+b[1])/2);s,t=st2(m.x,m.y)
+    if s<10.6 and t<8.1:return '1'
+    return min((LineString([V2[i],V2[(i+1)%len(V2)]]).distance(m),f2[i]) for i in range(len(V2)))[1]
+B[c2][3]=[v for w in N for v in w];B[c2][4]=''.join(fl2(a,b) for a,b in zip(N,N[1:]+N[:1]))
+def fuera(q):
+    c=Polygon(list(zip(q[::2],q[1::2]))).centroid;s,t=st2(c.x,c.y);return s<10.6 and -3<t<9
+nb=len(bal);bal=[x for x in bal if not fuera(x[1])];print('portal',c2,len(V2),len(N),round(Polygon(V2).area),round(Polygon(N).area),B[c2][4],'balcones',nb-len(bal))
 d.update(b=B,bal=bal,g=g,st=st)
 for b in B:
     if b[1]=='v' and Polygon(list(zip(b[3][::2],b[3][1::2]))).distance(Point(-231,-228))<1: b[6]=1;b[5]='#a8583c' if isinstance(b[5],str) else 0xa8583c;print('chalet',b[5],b[6])

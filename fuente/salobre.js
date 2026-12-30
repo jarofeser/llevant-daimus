@@ -67,7 +67,8 @@
     solid(20.1, 20.65, -4.45, -1.55, 1.1); solid(S0, S0 + .5, -4.4, -1.7, 2.8); solid(22.2, 23.8, -3.5, -2.7, 1.1); solid(24.4, 25.4, -2.4, -.85, 1.1); solid(18.7, 22.2, -.1, .06, 3.1); solid(24.75, 25.4, -.1, .06, 3.1); solid(20.9, 21.6, -5.6, -4.4, .7);
     W.salobre = { at: at, iv: at(19.6, -2.9), h: Math.atan2(ux, uz) };
     // la cámara no sube por encima del techo del local
-    var cH = W.camHit; W.camHit = function (x, z, y, py) { var s = (x + 43) * ux + (z - 30.4) * uz, d = (x + 43) * nx + (z - 30.4) * nz; if (s > S0 && s < S1 && d > D0 && d < 0) return y > 2.75 || cH(x, z, y, py); return cH(x, z, y, py); };
+    var cH = W.camHit; W.camHit = function (x, z, y, py) { var s = (x + 43) * ux + (z - 30.4) * uz, d = (x + 43) * nx + (z - 30.4) * nz; var i = s > S0 && s < S1 && d > D0 && d < -.1, pu = d >= -.1 && d < 3 && s > 22.25 && s < 24.7 && y < 2.45; if (W.salobre.en) return !i && !pu || i && y > 2.75 || cH(x, z, y, py); return i && d < -.6 || cH(x, z, y, py); };
+    W.salobre.dentro = function (x, z) { var s = (x + 43) * ux + (z - 30.4) * uz, d = (x + 43) * nx + (z - 30.4) * nz; return s > S0 && s < S1 && d > D0 && d < 0; };
 
     var tx = tex(canvas(1024, 1024, function (g) {
       g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 1024); var x, y, n; function R0(t, c) { g.fillStyle = c; g.fillRect(t[0], t[1], t[2], t[3]); } function clip(t, f) { g.save(); g.beginPath(); g.rect(t[0], t[1], t[2], t[3]); g.clip(); g.translate(t[0], t[1]); f(t[2], t[3]); g.restore(); } var SC = 'italic 600 34px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive';

@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read())
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -267,4 +267,26 @@ P('site/index.html',[
  ('<button id="go4">Camping</button>','<button id="go4">Camping</button><button id="go5">Nou Salobre</button>'),
  ('<div id="fade"></div>','<section id="tapas"><div class="scr"><header><b>La tapa de Iván</b><button id="tsa">Salir</button></header><p id="tpi"></p><div id="tpl"><i></i><i></i><i></i></div><div id="tve"></div><div id="tgr"></div><p id="tpr"></p><footer><button id="tot">Otros ingredientes</button><button class="x" id="tse">Servir a Iván</button></footer></div></section><div id="fade"></div>'),
  ("#set{z-index:6;","#ctx #bact3{background:#6f8f22;box-shadow:0 4px 0 #475c14}#tapas{display:none}#tapas.on{display:flex;position:fixed;inset:0;z-index:5;background:rgba(9,40,58,.72);align-items:center;justify-content:center;padding:calc(10px + var(--t)) 12px calc(10px + var(--b))}#tapas>div{background:var(--tile);color:var(--ink);border-radius:20px;border-bottom:8px solid var(--or);width:min(560px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px}#tapas header,#tapas footer{display:flex;justify-content:space-between;align-items:center;gap:10px}#tapas header b{font:400 25px Shrikhand,Georgia,serif;color:#123a5c}#tapas p{margin:8px 0;font-size:16px;line-height:1.35}#tsa,#tot{min-height:44px;padding:0 14px;border-radius:13px;border:2px solid #123a5c;color:#123a5c;font-weight:700}#tse{flex:1}#tse:disabled{opacity:.45}#tpl{display:flex;justify-content:center;gap:10px;margin:8px auto;padding:9px 20px;width:max-content;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 5px #dfe7ea,0 3px 0 #c9d2d6}#tpl i{font-style:normal;font-size:30px;line-height:38px;width:42px;text-align:center}#tgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tgr button{min-height:76px;border-radius:13px;background:#fff;border:2px solid #dcd5c3;color:inherit;font-size:14px;line-height:1.15;font-weight:500;padding:6px 5px}#tgr button.on{border-color:var(--or);background:#ffe9d2}#tgr i{display:block;font-style:normal;font-size:25px;line-height:31px}#tve{font-size:19px;line-height:1.35;font-weight:700;text-align:center}#tve.si{color:#2f7d45;padding:12px 0}#tve.no{color:#a3341f;padding:12px 0}#tpr{text-align:center;font-weight:500}@media(max-height:430px){#tgr{grid-template-columns:repeat(5,1fr)}#tgr button{min-height:58px;font-size:12px}#tgr i{font-size:20px;line-height:23px}#tapas p{margin:4px 0;font-size:14px}#tpl{margin:3px auto;padding:3px 18px}}#set{z-index:6;"),
+])
+
+# ===== decimocuarta versión: El Portal y el crazy futbolín =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('futbolin.js').read()+"\n// ---------- patrullas ----------"),
+ ("charlyInit(mk); ivanInit(mk);","charlyInit(mk); ivanInit(mk); tetesInit(mk);"),
+ ("fotoInit(); tapaInit();","fotoInit(); tapaInit(); futInit();"),
+ ("gente(dt, x, z); G.actn = null;","gente(dt, x, z); if (FB.ba) FB.L[0].arm = FB.ba; G.actn = null;"),
+ ("fotoTick(dt, x, z); drunkTick(dt);","fotoTick(dt, x, z); futTick(dt); drunkTick(dt);"),
+ ("k = e.key.toLowerCase(); if (ASK && d","k = e.key.toLowerCase(); if (FB.on) return futTecla(e, k); if (ASK && d"),
+ ("'Camping L’Aventura', 'Nou Salobre'].forEach","'Camping L’Aventura', 'Nou Salobre', 'El Portal'].forEach"),
+ ("[l.n.replace('Chiringuito ', '')[0]]","[l.n.replace('Chiringuito ', '')[0]] || (l.n === 'El Portal' ? 'P' : 'B')"),
+ ("G.calz = sv.calz || 0;","G.calz = sv.calz || 0; G.dien = sv.dien === undefined ? 32 : sv.dien;"),
+ ("calz: G.calz || 0, q: G.q","calz: G.calz || 0, dien: G.dien === undefined ? 32 : G.dien, q: G.q"),
+ ("' · Calzoncillos de Ricky ' + (G.calz || 0);","' · Calzoncillos de Ricky ' + (G.calz || 0) + ' · Dientes ' + (G.dien === undefined ? 32 : G.dien) + ' de 32';"),
+ ("G.pages = {}; G.calz = 0;","G.pages = {}; G.calz = 0; G.dien = 32;"),
+ ("S.horn = safe(","S.tok = safe(function (v) { tone(190 + Math.random() * 90, c.currentTime, .05, .22 * v, 'triangle'); }); S.horn = safe("),
+])
+P('site/index.html',[
+ ('<button id="go5">Nou Salobre</button>','<button id="go5">Nou Salobre</button><button id="go6">El Portal</button>'),
+ ('<div id="fade"></div>','<section id="futb"><header><b id="fmc"></b><button id="fuo">Rajarse</button></header><div id="fzo"><canvas id="fcv"></canvas><div id="fbn"><b id="fev"></b><span id="fes"></span></div></div><footer><span>Arrastra a los lados para mover tus muñecos</span><button id="fch">Chutar</button></footer></section><div id="fade"></div>'),
+ ("#set{z-index:6;","#futb{display:none}#futb.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:5;background:#3a1a18;color:var(--tile);padding:calc(8px + var(--t)) calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));touch-action:none}#futb header,#futb footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}#fmc{font:400 26px Shrikhand,Georgia,serif}#fuo{min-height:44px;padding:0 15px;border-radius:13px;background:rgba(255,250,240,.14);color:inherit;font-weight:700}#fzo{position:relative;flex:1;min-height:0;touch-action:none;margin:6px 0}#fcv{position:absolute;inset:0;width:100%;height:100%;display:block}#fbn{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(.8);opacity:0;transition:.18s;pointer-events:none;text-align:center;background:rgba(255,250,240,.94);color:#3a1a18;border-radius:16px;padding:9px 18px;width:max-content;max-width:86%}#fbn.on{opacity:1;transform:translateX(-50%)}#fev{display:block;font:400 24px/1.15 Shrikhand,Georgia,serif;color:#b3301f}#fes{font-size:15px;font-weight:500}#futb footer span{font-size:14px;line-height:1.25;opacity:.85}#fch{min-width:132px;min-height:62px;border-radius:18px;background:var(--or);box-shadow:0 5px 0 #a34d02;font-size:19px;font-weight:700;color:var(--tile);touch-action:none}#fch:active{transform:translateY(4px);box-shadow:0 1px 0 #a34d02}@media(max-height:430px){#fmc{font-size:20px}#futb.on{padding-top:calc(4px + var(--t));padding-bottom:calc(4px + var(--b))}#fch{min-height:46px}#fzo{margin:2px 0}#fbn,#fbn.on{left:0;top:12%;transform:none;max-width:calc(50% - 130px);padding:7px 12px}#fev{font-size:19px}#fes{font-size:13px}}#set{z-index:6;"),
 ])
