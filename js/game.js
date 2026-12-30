@@ -3,8 +3,8 @@
 var $ = function (i) { return document.getElementById(i); };
 var G = { t: 0, hour: 9.4, state: 'load', cash: 40, alert: 0, energy: 100, done: 0, pages: {}, q: 'auto', vol: .7, yaw: 2.2, pit: .22, look: 0, gps: null, way: null };
 var SAVE = 'llevant-daimus-1';
-try { var sv = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (sv) { G.cash = sv.cash; G.done = sv.done; G.pages = sv.pages || {}; G.calz = sv.calz || 0; G.abr = sv.abr || 0; G.dien = sv.dien === undefined ? 32 : sv.dien; G.q = sv.q || 'auto'; G.vol = sv.vol === undefined ? .7 : sv.vol; G.had = true; } } catch (e) { }
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cash: Math.round(G.cash), done: G.done, pages: G.pages, calz: G.calz || 0, abr: G.abr || 0, dien: G.dien === undefined ? 32 : G.dien, q: G.q, vol: G.vol })); } catch (e) { } }
+try { var sv = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (sv) { G.cash = sv.cash; G.done = sv.done; G.pages = sv.pages || {}; G.calz = sv.calz || 0; G.abr = sv.abr || 0; G.nob = sv.nob || 0; G.dien = sv.dien === undefined ? 32 : sv.dien; G.q = sv.q || 'auto'; G.vol = sv.vol === undefined ? .7 : sv.vol; G.had = true; } } catch (e) { }
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ cash: Math.round(G.cash), done: G.done, pages: G.pages, calz: G.calz || 0, abr: G.abr || 0, nob: G.nob || 0, dien: G.dien === undefined ? 32 : G.dien, q: G.q, vol: G.vol })); } catch (e) { } }
 
 var renderer, scene, cam, P, last = 0, touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 function fatal(m) { $('loadt').textContent = m; $('bar').style.display = 'none'; }
@@ -16,7 +16,7 @@ function boot() {
   if (!renderer.capabilities.isWebGL2) return fatal('Este navegador es demasiado antiguo: hace falta WebGL 2 (iOS 15 o posterior, o un Chrome o Firefox actual).');
   var bad = function () { fatal('No se ha podido cargar el mapa. Recarga la página.'); }, got = 0;
   function pic(u) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { got++; $('fill').style.width = got * 4 + '%'; ok(im); }; im.onerror = no; im.src = u; }); }
-  fetch('map.json?v=3215225572').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
+  fetch('map.json?v=879931421').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return Promise.all([pic('ground.png')].concat(m.ot.map(function (t) { return pic('o/' + t + '.jpg'); }))).then(function (L) { var tl = {}; m.ot.forEach(function (t, i) { tl[t] = L[i + 1]; }); step(function () { W.build(m, L[0], tl, scene, ready, function (p) { $('fill').style.width = 56 + p * 44 + '%'; }); }); }); }).catch(function (e) { if (window.console) console.error(e); bad(); });
   window.addEventListener('resize', size); size();
 }
 function step(f) { $('loadt').textContent = 'Levantando Daimús…'; setTimeout(f, 40); }
@@ -51,8 +51,8 @@ function pointer() {
   function hold(id, k) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); btn[k] = true; b.classList.add('dn'); try { b.setPointerCapture(e.pointerId); } catch (x) { } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { btn[k] = false; b.classList.remove('dn'); }); }); }
   hold('bgas', 'gas'); hold('bbrk', 'brk'); hold('bhand', 'hand'); hold('brun', 'run');
   function tap(id, f) { $(id).addEventListener('click', function (e) { e.preventDefault(); f(); }); }
-  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora', 'Supermercado Charter', 'Camping L’Aventura', 'Nou Salobre', 'El Portal', 'Plaça de la Barca'].forEach(function (n, i) { tap('go' + i, function () { var l = n === 'Plaça de la Barca' ? W.barca : W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '').replace('Supermercado ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
-  tap('sq', function () { G.q = { auto: 'alta', alta: 'baja', baja: 'auto' }[G.q]; quality(); setTxt(); save(); }); tap('sv', function () { G.vol = G.vol > .6 ? 0 : G.vol ? .7 : .35; Snd.vol(); setTxt(); save(); }); tap('sh', function () { G.hour = (G.hour + 3) % 24; setTxt(); }); tap('sr', function () { closeMenu(); mis = null; clearMission(); respawn(26, 22); }); tap('swipe', function () { if (!G.sure) { G.sure = 1; $('swipe').textContent = '¿Seguro? Pulsa otra vez'; return; } G.cash = 40; G.done = 0; G.pages = {}; G.calz = 0; G.abr = 0; G.dien = 32; save(); location.reload(); });
+  tap('bcar', useCar); tap('bout', useCar); tap('bact', function () { act(); }); tap('bact2', function () { act(true); }); tap('bjump', jump); tap('bhorn', horn); tap('cont', start); tap('mini', function () { bigMap(true); }); ['Casa Carmen', 'Chiringuito Trangol', 'Mala Pécora', 'Supermercado Charter', 'Camping L’Aventura', 'Nou Salobre', 'El Portal', 'Plaça de la Barca', 'Bar No Bar'].forEach(function (n, i) { tap('go' + i, function () { var l = n === 'Plaça de la Barca' ? W.barca : n === 'Bar No Bar' ? W.nobar : W.locs.filter(function (q) { return q.n === n; })[0]; G.way = [l.x, l.z]; G.gt = 0; gpsTick(1); bigMap(false); toast('Ruta a ' + (i === 2 ? 'C. C. Arena' : n.replace('Chiringuito ', '').replace('Supermercado ', '')), 'Sigue la línea naranja del minimapa', 3); }); }); tap('mapx', function () { bigMap(false); }); tap('bmenu', openMenu); tap('setx', closeMenu); tap('bradio', function () { Snd.next(); }); tap('dlg', dlgNext);
+  tap('sq', function () { G.q = { auto: 'alta', alta: 'baja', baja: 'auto' }[G.q]; quality(); setTxt(); save(); }); tap('sv', function () { G.vol = G.vol > .6 ? 0 : G.vol ? .7 : .35; Snd.vol(); setTxt(); save(); }); tap('sh', function () { G.hour = (G.hour + 3) % 24; setTxt(); }); tap('sr', function () { closeMenu(); mis = null; clearMission(); respawn(26, 22); }); tap('swipe', function () { if (!G.sure) { G.sure = 1; $('swipe').textContent = '¿Seguro? Pulsa otra vez'; return; } G.cash = 40; G.done = 0; G.pages = {}; G.calz = 0; G.abr = 0; G.nob = 0; G.dien = 32; save(); location.reload(); });
   $('big').addEventListener('click', mapTap); document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); document.addEventListener('gesturestart', function (e) { e.preventDefault(); }); document.addEventListener('touchmove', function (e) { if (!e.target.closest('.scr')) e.preventDefault(); }, { passive: false }); document.addEventListener('visibilitychange', function () { Snd.mute(document.hidden); K = {}; btn = {}; });
 }
 function openMenu() { G.pause = true; $('set').className = 'on'; setTxt(); } function closeMenu() { G.pause = false; $('set').className = ''; G.sure = 0; $('swipe').textContent = 'Empezar de cero'; last = performance.now(); }
@@ -142,7 +142,7 @@ function charla(p) {
   sigue(p.met ? '¿Otra vez tú? Pues mira:' : pick(SALUDO)); p.met = true;
 }
 function near(x, z) { var b = null, bd = 2.3; A.peds.forEach(function (p) { if (p === P || p === EMP || p.hide || p.star || p.fall > 0 || p.fear > 0 || p.swim || !(p.ai === 'walk' || p.ai === 'beach' || p.ai === 'club')) return; var d = Math.hypot(p.x - x, p.z - z); if (d < bd && Math.abs(p.y - P.y) < 1) { bd = d; b = p; } }); return b; }
-function starNear(x, z) { var b0 = null; for (var i = 0; i < STARS.length; i++) { var p = STARS[i]; if (!(p.sw > 0) && !(p.charly && !p.dia) && !(p.pasow && (AB || p.va)) && Math.hypot(p.x - x, p.z - z) < 2.8 && Math.abs(p.y - P.y) < 1 && (!b0 || Math.hypot(p.x - x, p.z - z) < Math.hypot(b0.x - x, b0.z - z))) b0 = p; } return b0; }
+function starNear(x, z) { var b0 = null; for (var i = 0; i < STARS.length; i++) { var p = STARS[i]; if (!(p.sw > 0) && !p.anc && !(p.charly && !p.dia) && !(p.pasow && (AB || p.va)) && Math.hypot(p.x - x, p.z - z) < 2.8 && Math.abs(p.y - P.y) < 1 && (!b0 || Math.hypot(p.x - x, p.z - z) < Math.hypot(b0.x - x, b0.z - z))) b0 = p; } return b0; }
 
 // Maricamala, personaje inventado: atiende La Última y sale corriendo a recibirte
 function mari(p) {
@@ -205,7 +205,7 @@ function starInit() {
   var h = W.push(BUFA_AT[0], BUFA_AT[1], .8), c = mk({ x: h.x, z: h.z, h: 1, sc: .95, cSh: lin('#dfe3dc'), cPa: lin('#6b5a48'), cSk: lin('#d39a72'), cHa: lin('#e6e4df') }, bufa, 'El del oxígeno'); c.acc = [['oxigeno'], ['baston']];
   // detrás de la primera mesa, junto a la barra del Trangol
   var l = W.locs.filter(function (q) { return q.n === 'Chiringuito Trangol'; })[0], ux = (l.t[2][0] - l.t[1][0]) / 5, uz = (l.t[2][1] - l.t[1][1]) / 5, pe = lin('#3a261a');
-  var s = mk({ x: l.t[1][0] - ux * 3.7 + uz * 1.2, z: l.t[1][1] - uz * 3.7 - ux * 1.2, h: Math.atan2(ux, uz), sc: 1.04, cSh: lin('#17363d'), cPa: lin('#cbb489'), cSk: lin('#d39a72'), cHa: pe }, mike, 'Mike el silencioso'); s.acc = [['barba', pe], ['camiseta']]; s.mike = true; charlyInit(mk); amigosInit(mk); ivanInit(mk); tetesInit(mk);
+  var s = mk({ x: l.t[1][0] - ux * 3.7 + uz * 1.2, z: l.t[1][1] - uz * 3.7 - ux * 1.2, h: Math.atan2(ux, uz), sc: 1.04, cSh: lin('#17363d'), cPa: lin('#cbb489'), cSk: lin('#d39a72'), cHa: pe }, mike, 'Mike el silencioso'); s.acc = [['barba', pe], ['camiseta']]; s.mike = true; charlyInit(mk); amigosInit(mk); ancianaInit(mk); ivanInit(mk); tetesInit(mk);
 }
 var BUFA_AT = [-207.9, -226.4];
 // campistas por la calle interior del camping, solo cuando estás cerca
@@ -220,7 +220,7 @@ function gente(dt, x, z) {
   if (G.talk && G.who) G.who.hold = .4; else if (!G.talk) G.who = null;
   STARS.forEach(function (p) {
     var dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); p.spr.position.set(p.x, p.y + 2.45 + Math.sin(G.t * 2.4) * .07, p.z); p.spr.visible = Math.hypot(x - p.x, z - p.z) < 130;
-    if (p.mike) mikeTick(p, dt, d, to); else if (p.charly) { if (esNoche() || !charlyDia(p, dt, d, to)) { p.dia = false; charlyTick(p, dt, d, to); } } else if (p.ricky) rickyTick(p, dt, d, to); else if (p.pasow) pasowTick(p, dt, d, to);
+    if (p.mike) mikeTick(p, dt, d, to); else if (p.charly) { if (esNoche() || !charlyDia(p, dt, d, to)) { p.dia = false; charlyTick(p, dt, d, to); } } else if (p.ricky) rickyTick(p, dt, d, to); else if (p.pasow) pasowTick(p, dt, d, to); else if (p.anc) ancianaTick(p, dt, d, to);
     else if (p.up) {
       p.cool = Math.max(0, (p.cool || 0) - dt); var see = !A.pcar && P.y > 3 && d < 24 && !(G.die > 0) && !G.talk && !(p.cool > 0) && P.fall <= 0; p.arm = p.run ? 2.6 : .8 + Math.sin(G.t * 3) * .5;
       if (see && !p.run) { p.run = true; toast('¡Que viene Maricamala!', 'Y trae la botella', 2.4); Snd.ding(); } if (!see && d > 26 || P.y < 2) p.run = false;
@@ -662,6 +662,38 @@ function pasowTick(p, dt, d, to) {
   globoTick(B, p, dt, d, 2.45, p.va ? null : PWP, 9);
 }
 
+// ---------- la ancianita del Bar No Bar, personaje inventado: entras, te lo aclara y te saca a la calle de un puñetazo ----------
+var AN = null, NB = { e: 0, t: 0, cool: 0 };
+var ANF = ['Oye niño, esto no es un bar.'], AND = ['¡Y cierra la puerta!', '¡Al bar, al bar!', '¡Y límpiate los pies!', '¡Que estoy con la novela!', '¡El Portal está más abajo!'];
+function ancianaInit(mk) { var h = W.nobar.ho; AN = mk({ x: h[0], z: h[1], h: W.nobar.hh, sc: .84, cSh: lin('#4a3f5c'), cPa: lin('#4a3f5c'), cSk: lin('#e6bd9f'), cHa: lin('#e9e7e2') }, function () { }, 'Bar No Bar'); AN.anc = true; AN.acc = [['bata'], ['mono']]; AN.B = globo(); }
+function ancianaTick(p, dt, d, to) {
+  var h = W.nobar.ho, n = NB; p.sp = 0; p.y = .1; globoTick(p.B, p, dt, d, 1.75, null, 1);
+  if (d > 40 && !n.e) return; if (n.e === 1 || n.e === 2 || n.e === 3) return;
+  var D = Math.hypot(h[0] - p.x, h[1] - p.z), a = D > .15 ? Math.atan2(h[0] - p.x, h[1] - p.z) : d < 9 ? to : W.nobar.hh; p.h += angDiff(a, p.h) * Math.min(1, dt * 5); p.arm = d < 9 && d > 2.5 && G.t % 5 < 1.4 ? 11.4 + Math.sin(G.t * 11) * .25 : .1;
+  if (D > .15) { p.x += Math.sin(a) * 1.1 * dt; p.z += Math.cos(a) * 1.1 * dt; p.sp = 1.1; }
+}
+function nobarTick(dt) {
+  var n = NB, o = W.nobar, p = AN; if (!p) return; o.en = o.dentro(P.x, P.z) && n.e !== 3; n.t += dt; n.cool = Math.max(0, n.cool - dt);
+  if (!n.e) {
+    if (!o.en || A.pcar || G.talk || G.die > 0 || P.fall > 0 || n.cool > 0) return; var l = o.loc(P.x, P.z); if (l[0] < 3.1 || l[1] < 1.7) return; // un par de pasos dentro
+    n.e = 1; n.t = 0; n.x = P.x; n.z = P.z; n.pu = l[1] < l[0] - .4 && Math.abs(l[0] - 3.15) < 1.6 ? 1 : 0; diEn(p.B, ANF[0], 9); toast('La ancianita', '«' + ANF[0] + '»', 3); Snd.door(); G.look = 3; return;
+  }
+  var dx = n.x - p.x, dz = n.z - p.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz);
+  if (n.e < 3) { P.x = n.x; P.z = n.z; P.sp = 0; P.h += angDiff(a + Math.PI, P.h) * Math.min(1, dt * 7); G.yaw += angDiff(a + .42, G.yaw) * Math.min(1, dt * 4); G.pit += (.1 - G.pit) * Math.min(1, dt * 3); G.look = 1; p.h += angDiff(a, p.h) * Math.min(1, dt * 9); }
+  if (n.e === 1) { // se te planta delante
+    p.arm = 11.3 + Math.sin(G.t * 12) * .22; p.sp = 0; if (d > .85) { var v = Math.min(2.6, d) * dt; p.x += dx / d * v; p.z += dz / d * v; p.sp = 2.4; } if (d <= .95 && n.t > 2.3 || n.t > 5) { n.e = 2; n.t = 0; }
+  } else if (n.e === 2) { // coge impulso y pega
+    p.arm = n.t < .4 ? 10 - .95 * Math.min(1, n.t * 4) : 10 + 1.62; if (n.t > .47) {
+      n.e = 3; n.t = 0; n.y = P.y; var q = o.pu[n.pu], k = W.push(q.f[0], q.f[1], .5); n.f = [k.x, k.z]; n.d = q.d; n.l0 = Math.hypot(q.d[0] - n.x, q.d[1] - n.z); n.l1 = Math.hypot(n.f[0] - q.d[0], n.f[1] - q.d[1]); n.T = .55 + (n.l0 + n.l1) * .055;
+      shake = .5; Snd.crash(9); G.energy = Math.max(6, G.energy - 10); G.nob = (G.nob || 0) + 1; save(); toast('¡¡PUÑETAZO!!', '−10 de salud. A la calle' + (G.nob > 1 ? ' por ' + G.nob + 'ª vez' : ''), 3.4); diEn(p.B, pick(AND), 3);
+    }
+  } else if (n.e === 3) { // vuelo hasta la calle, pasando por la puerta
+    var u = Math.min(1, n.t / n.T), s = u * (n.l0 + n.l1), w; if (s < n.l0) { w = s / n.l0; P.x = lerp(n.x, n.d[0], w); P.z = lerp(n.z, n.d[1], w); } else { w = (s - n.l0) / n.l1; P.x = lerp(n.d[0], n.f[0], w); P.z = lerp(n.d[1], n.f[1], w); }
+    P.y = n.y * (1 - u) + W.height(P.x, P.z) * u + Math.sin(u * 3.1416) * 1.05; P.fall = Math.min(1, .3 + u * 3); P.ft = 1; P.kx = P.kz = 0; P.sp = 0; var b = Math.atan2(n.d[0] - n.x, n.d[1] - n.z); P.h = b + Math.PI; G.yaw += angDiff(b - .3, G.yaw) * Math.min(1, dt * 4); G.pit += (.16 - G.pit) * Math.min(1, dt * 3); G.look = 2; p.arm = n.t < .35 ? 11.6 : .1;
+    if (u >= 1) { var e = Math.atan2(n.f[0] - n.d[0], n.f[1] - n.d[1]); P.y = W.height(P.x, P.z); P.ft = 1.4; P.kx = Math.sin(e) * .9; P.kz = Math.cos(e) * .9; n.e = 0; n.cool = 1.5; Snd.crash(5); shake = .25; }
+  }
+}
+
 // ---------- patrullas ----------
 function raise(n) { if (n > G.alert) { setAlert(n); toast('La patrulla te busca', 'Piérdelos de vista hasta que se apaguen las luces', 3.4); } G.cool = 0; }
 function setAlert(n) { G.alert = n; G.cool = 0; for (var i = 1; i < 4; i++) $('p' + i).className.baseVal = i <= n ? 'on' : ''; $('pat').style.opacity = n ? 1 : 0; Snd.siren(n > 0); }
@@ -834,7 +866,7 @@ function tick(dt) {
   A.cars.forEach(function (q) { if (q === A.pcar) return; if (q.mode === 'traffic') { A.traffic(q, dt, foes); if (q.honk) { q.honk = false; var d = Math.hypot(q.x - x, q.z - z); if (d < 40) Snd.honk(d); } } else if (q.mode === 'left' || q.mode === 'idle') { if (Math.abs(q.vx) + Math.abs(q.vz) + Math.abs(q.spin) > .05) A.drive(q, dt, 0, 0, true); else q.v = 0; } });
   A.peds.forEach(function (p) { if (p !== P && p !== EMP && !(p.keep && p.hide)) A.pedAI(p, dt, A.cars); });
   EMP.h += angDiff(Math.atan2(x - EMP.x, z - EMP.z), EMP.h) * Math.min(1, dt * 3); EMP.arm = mis ? 0 : Math.max(0, 1.6 + Math.sin(G.t * 5) * .35) * (Math.hypot(x - EMP.x, z - EMP.z) > 6 ? 1 : 0);
-  A.collide(EV); patrols(dt, x, z); if (mis && !G.talk) mis.up(dt); taxi(dt, x, z); pagesTick(x, z); rkTick(dt, x, z); fotoTick(dt, x, z); futTick(dt); if (W.barca) { var bd = Math.hypot(W.barca.x - x, W.barca.z - z); if (bd < 90) W.barca.tick(G.t, W.night); if (bd < 13 && !G.barca && !G.talk && !(tt > 0)) { G.barca = true; toast('Plaça de la Barca', 'La fuente de trencadís', 3); } else if (bd > 60) G.barca = false; } drunkTick(dt); G.heat = Math.max(0, (G.heat || 0) - dt * .06); G.sugar = Math.max(0, (G.sugar || 0) - dt);
+  A.collide(EV); patrols(dt, x, z); if (mis && !G.talk) mis.up(dt); taxi(dt, x, z); pagesTick(x, z); rkTick(dt, x, z); fotoTick(dt, x, z); futTick(dt); nobarTick(dt); if (W.barca) { var bd = Math.hypot(W.barca.x - x, W.barca.z - z); if (bd < 90) W.barca.tick(G.t, W.night); if (bd < 13 && !G.barca && !G.talk && !(tt > 0)) { G.barca = true; toast('Plaça de la Barca', 'La fuente de trencadís', 3); } else if (bd > 60) G.barca = false; } drunkTick(dt); G.heat = Math.max(0, (G.heat || 0) - dt * .06); G.sugar = Math.max(0, (G.sugar || 0) - dt);
   if (G.energy <= 0) { G.energy = 1; fade(function () { var q = ll(97470, 14460); respawn(q[0], q[1]); G.cash = Math.max(0, G.cash - 20); toast('Te has despertado en el consultorio', 'La cura son 20 €', 4); if (mis) failM('Necesitabas un descanso'); }); }
   // acciones de contexto
   gente(dt, x, z); if (FB.ba) FB.L[0].arm = FB.ba; G.actn = null; if (!A.pcar && !G.talk) { var sn0 = starNear(x, z); if (sn0) G.actn = { k: 'npc', t: 'Hablar', p: sn0 }; else if (!mis && !(G.tx && G.tx.on) && Math.hypot(EMP.x - x, EMP.z - z) < 3.6) G.actn = { k: 'emp', t: 'Hablar' }; else W.locs.forEach(function (l) { if (l.m) { if ((l.up ? P.y > 3 : P.y < 3) && (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 5; })) G.actn = { k: 'carta', t: price(l.m[0]), t2: price(l.m[1]), m: l.m }; return; } if ((l.k === 'gel' || l.k === 'rest') && (Math.hypot(l.x - x, l.z - z) < 13 || (l.t || []).some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < 3; }))) G.actn = { k: 'shop', t: l.k === 'gel' ? 'Helado 3 €' : 'Comer 12 €', p: l.k === 'gel' ? 3 : 12, g: l.k === 'gel' }; }); }

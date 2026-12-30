@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read()).replace('//BARCA//',open('barca.js').read())
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read()).replace('//BARCA//',open('barca.js').read()).replace('//NOBAR//',open('nobar.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -331,5 +331,26 @@ P('site/js/actors.js',[
     g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P1, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); set('chilaba', g);
     set('manga', parts([[new T.CylinderGeometry(.075, .115, .5, 12, 1, true), 0, -.24, 0, '#eadfc6'], [new T.CylinderGeometry(.116, .118, .035, 12, 1, true), 0, -.475, 0, '#8d6a45'], [bola(.078, .08, .078), 0, 0, 0, '#eadfc6']]));
   })();
+  // barba con bigote y patillas;"""),
+])
+
+# ===== decimoséptima versión: el Bar No Bar y la ancianita =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('anciana.js').read()+"\n// ---------- patrullas ----------"),
+ ("amigosInit(mk); ivanInit(mk);","amigosInit(mk); ancianaInit(mk); ivanInit(mk);"),
+ ("else if (p.pasow) pasowTick(p, dt, d, to);","else if (p.pasow) pasowTick(p, dt, d, to); else if (p.anc) ancianaTick(p, dt, d, to);"),
+ ("&& !(p.charly && !p.dia)","&& !p.anc && !(p.charly && !p.dia)"),
+ ("futTick(dt); if (W.barca)","futTick(dt); nobarTick(dt); if (W.barca)"),
+ ("'El Portal', 'Plaça de la Barca'].forEach","'El Portal', 'Plaça de la Barca', 'Bar No Bar'].forEach"),
+ ("var l = n === 'Plaça de la Barca' ? W.barca :","var l = n === 'Plaça de la Barca' ? W.barca : n === 'Bar No Bar' ? W.nobar :"),
+ ("G.abr = sv.abr || 0;","G.abr = sv.abr || 0; G.nob = sv.nob || 0;"),
+ ("abr: G.abr || 0,","abr: G.abr || 0, nob: G.nob || 0,"),
+ ("G.calz = 0; G.abr = 0;","G.calz = 0; G.abr = 0; G.nob = 0;"),
+])
+P('site/index.html',[('<button id="go7">La Barca</button>','<button id="go7">La Barca</button><button id="go8">Bar No Bar</button>')])
+P('site/js/actors.js',[
+ ("  // barba con bigote y patillas;","""  // bata de flores con toquilla, y moño con gafas
+  (function () { var L = [[new T.CylinderGeometry(.2, .27, .62, 18, 1, true).scale(1, 1, .78), 0, .72, 0, '#4a3f5c'], [new T.CylinderGeometry(.16, .2, .4, 18, 1, true).scale(1.06, 1, .76), 0, 1.2, 0, '#4a3f5c'], [new T.CylinderGeometry(.1, .255, .27, 18, 1, true).scale(1, 1, .78), 0, 1.345, 0, '#8f5a6c'], [bola(.075, .04, .13), -.085, .05, .05, '#b0484f'], [bola(.075, .04, .13), .085, .05, .05, '#b0484f']]; for (var i = 0; i < 44; i++) { var a = i * 2.4, y = .45 + i % 11 * .068, r = y < 1.03 ? .27 - (y - .41) * .113 + .004 : .2; L.push([bola(.017, .017, .017), Math.sin(a) * r, y, Math.cos(a) * r * .78, i % 3 ? '#e3a9b8' : '#f0e2b0']); } set('bata', parts(L)); })();
+  set('mono', parts([[bola(.07, .062, .07), 0, 1.755, -.07, '#f1efea'], [bola(.108, .09, .1), 0, 1.668, -.02, '#e6e3dc'], [new T.TorusGeometry(.027, .005, 6, 14), -.037, 1.627, .119, '#3a3230'], [new T.TorusGeometry(.027, .005, 6, 14), .037, 1.627, .119, '#3a3230'], [bola(.012, .004, .004), 0, 1.63, .122, '#3a3230']]));
   // barba con bigote y patillas;"""),
 ])

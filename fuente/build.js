@@ -121,7 +121,7 @@ var FICHA = {
   agu: { c: '#e0d5bf', b: '#e9e0cd', r: 3 }, fin: { c: '#d8cbb0', b: '#e2d6bd', r: 3, seg: 1, arc: 1 }, oc: { c: '#e2b357', b: '#f0e4c6', r: 0 }, pea: { c: '#e6d2b0', b: '#ecdcbf', r: 5, rnd: 1, seg: 1 },
   whb: { c: '#f9f9f7', b: '#a7c4cf', r: 1, seg: 1 }, och: { c: '#d9a648', b: '#e6bd6a', r: 3 }, ocd: { c: '#dba84c', b: '#e7c078', r: 3 }, obra: { c: '#b06a4c', b: '#b9b3a8', r: -1, up: 'raw', gr: 'raw' },
   sal: { c: '#dfab5e', b: '#e9cf9f', r: 0 }, car: { c: '#edc79c', b: '#e0c3a0', r: 5, up: 'win', gr: 'plain', no: 1 }, cha: { c: '#e3d9c0', b: '#e4e1ba', r: 5 }, sur: { c: '#dcc3a0', b: '#cfc0aa', r: 0, seg: 1, win: 'shut' }, azu: { c: '#dcc09a', b: '#ead9bf', r: 0, tw: '#3556a8', twl: 'plain', perg: 1, seg: 1 }, ter: { c: '#a9a5a0', b: '#c9825f', r: 5, rnd: 1 }, gri: { c: '#a9a59c', b: '#c2beb5', r: 0 },
-  cre: { c: '#ebe2c4', b: '#f1e9d0', r: 5 }, bri: { c: '#c0714f', b: '#c9805f', r: 5, br: 1 }, grb: { c: '#cfc5b2', b: '#c5bbaa', r: 4 }, gra: { c: '#f2ede0', b: '#eee7d8', r: 5, win: 'shut' }
+  cre: { c: '#ebe2c4', b: '#f1e9d0', r: 5 }, bri: { c: '#c0714f', b: '#c9805f', r: 5, br: 1 }, grb: { c: '#cfc5b2', b: '#c5bbaa', r: 4 }, gra: { c: '#f2ede0', b: '#eee7d8', r: 5, win: 'shut' }, nob: { c: '#efede6', b: '#e6e4de', r: 0, win: 'shut' }
 }, COMUN = ['art', 'cre', 'pea', 'oc', 'cb1', 'bri', 'whb', 'agu', 'pin', 'rot', 'gra', 'cb6', 'mar', 'grb'];
 Object.keys(FICHA).forEach(function (k) { var f = FICHA[k];['c', 'b', 'tw', 'pl'].forEach(function (q) { if (f[q]) f[q] = lin(f[q]); }); });
 
@@ -456,6 +456,7 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 //SALOBRE//
 //PORTAL//
 //BARCA//
+//NOBAR//
   W.special = {
     'El Portal': function (plate, k, l) { var a = W.portal.at; l[4] = [a(5.8, 5.6), a(3, 5.4), a(8.4, 5.4)]; },
     'Nou Salobre': function (plate, k, l) { var a = W.salobre.at; l[4] = [a(21, .9), a(23.5, -1.5), a(23, -4.4), a(21.6, -3)]; },

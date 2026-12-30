@@ -122,6 +122,24 @@ B[c2][3]=[v for w in N for v in w];B[c2][4]=''.join(fl2(a,b) for a,b in zip(N,N[
 def fuera(q):
     c=Polygon(list(zip(q[::2],q[1::2]))).centroid;s,t=st2(c.x,c.y);return s<10.6 and -3<t<9
 nb=len(bal);bal=[x for x in bal if not fuera(x[1])];print('portal',c2,len(V2),len(N),round(Polygon(V2).area),round(Polygon(N).area),B[c2][4],'balcones',nb-len(bal))
+# Bar No Bar: se quita el bloque de la esquina de Neptú con Piles (lo levanta nobar.js), con sus balcones y su casetón
+def st3(x,z): x+=303.7;z+=358.1;return (-.823*x+.568*z,.568*x+.823*z)
+def xy3(s,t): return (-303.7-.823*s+.568*t,-358.1+.568*s+.823*t)
+c3=[i for i in range(len(B)) if B[i][1]=='a' and P[i].contains(Point(*xy3(5,5))) and B[i][0]==5][0];V3=list(zip(B[c3][3][::2],B[c3][3][1::2]));f3=B[c3][4]
+N=Polygon(V3).difference(Polygon([xy3(-3,-1),xy3(17.85,-1),xy3(17.85,14.5),xy3(-3,14.5)]));N=max(N.geoms,key=lambda q:q.area) if N.geom_type!='Polygon' else N
+N=[(round(x,2),round(z,2)) for x,z in Polygon(N.exterior).simplify(.03).exterior.coords[:-1]]
+if (cc(N)>0)!=(cc(V3)>0):N.reverse()
+def fl3(a,b):
+    m=Point((a[0]+b[0])/2,(a[1]+b[1])/2)
+    if st3(m.x,m.y)[0]<18:return '1'
+    return min((LineString([V3[i],V3[(i+1)%len(V3)]]).distance(m),f3[i]) for i in range(len(V3)))[1]
+B[c3][3]=[v for w in N for v in w];B[c3][4]=''.join(fl3(a,b) for a,b in zip(N,N[1:]+N[:1]));st[str(g[c3])]='nob'
+for i in range(len(B)):
+    s,t=st3(*P[i].centroid.coords[0]) if P[i].area else (99,99)
+    if i!=c3 and 0<s<17 and 0<t<12:q=[xy3(12,5),xy3(12.2,5),xy3(12.2,5.2),xy3(12,5.2)];B[i][0]=1;B[i][3]=[round(v,2) for w in q for v in w];B[i][4]='1111';print('casetón',i)
+def fue3(q):
+    c=Polygon(list(zip(q[::2],q[1::2]))).centroid;s,t=st3(c.x,c.y);return -4<s<18 and -4<t<15
+nb=len(bal);bal=[x for x in bal if not fue3(x[1])];print('nobar',c3,len(V3),len(N),B[c3][4],'balcones',nb-len(bal))
 d.update(b=B,bal=bal,g=g,st=st)
 for b in B:
     if b[1]=='v' and Polygon(list(zip(b[3][::2],b[3][1::2]))).distance(Point(-231,-228))<1: b[6]=1;b[5]='#a8583c' if isinstance(b[5],str) else 0xa8583c;print('chalet',b[5],b[6])
