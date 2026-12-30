@@ -593,6 +593,7 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
       var wal = lin('#edc79c'), par = lin('#e0c3a0'), wt = lin('#f1f0ec'), al = lin('#aab0b4'), bk = lin('#26272a'), wd = lin('#6d4f3a'), tb = lin('#cbbfb1'), cn = lin('#dcc49a'), one = lin('#ffffff');
       function B(a, y, b, L, h, d, c, t) { F.box(cx + rx * a + nx * b, y, cz + rz * a + nz * b, L, h, d, rx, rz, c, t); }
       function at(a, b) { return [cx + rx * a + nx * b, cz + rz * a + nz * b]; }
+      W.carmen = { at: at, h: Math.atan2(nx, nz) };
       // q: rectángulo de la textura propia [x, y, ancho, alto] en píxeles de 1024
       function quad(p, y0, q, y1, qx, qz, t) { var v = [[p, y0, 0, 1], [q, y0, 1, 1], [q, y1, 1, 0], [p, y1, 0, 0]].map(function (m) { return C.v(m[0][0], m[1], m[0][1], qx, .15, qz, one, (t[0] + m[2] * t[2]) / 1024, 1 - (t[1] + m[3] * t[3]) / 1024); }); C.i.push(v[0], v[1], v[2], v[0], v[2], v[3]); }
       function Q(a0, a1, y0, y1, b, t) { quad(at(a0, b), y0, at(a1, b), y1, nx, nz, t); }

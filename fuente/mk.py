@@ -380,3 +380,18 @@ P('site/js/game.js',[
 ])
 P('site/index.html',[('<button id="go8">Bar No Bar</button>','<button id="go8">Bar No Bar</button><button id="go9">El 24 horas</button>')])
 P('site/js/actors.js',[("var PN = 80,","var PN = 86,")])
+
+# ===== vigésima versión: Juanvi, el del parkour =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('juanvi.js').read()+"\n// ---------- patrullas ----------"),
+ ("h24Init(mk); ivanInit(mk);","h24Init(mk); juanviInit(mk); ivanInit(mk);"),
+ ("else if (p.salva) salvaTick(p, dt, d, to);","else if (p.salva) salvaTick(p, dt, d, to); else if (p.juanvi) juanviTick(p, dt, d, to);"),
+ ("&& !p.anc && !(p.charly && !p.dia)","&& !p.anc && !(p.juanvi && p.air) && !(p.charly && !p.dia)"),
+])
+P('site/js/actors.js',[
+ ("var PN = 86,","var PN = 88,"),
+ ("ee.set(p.swim ? 1.25 : -p.fall * 1.5, p.h, 0, 'YXZ'); qq.setFromEuler(ee); mm.compose(vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z), qq,","ee.set(p.swim ? 1.25 : -p.fall * 1.5 + (p.vol || 0), p.h, 0, 'YXZ'); qq.setFromEuler(ee); vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z); if (p.vol) { ss.set(0, -.9 * p.sc, 0).applyQuaternion(qq); vv.x += ss.x; vv.y += ss.y + .9 * p.sc; vv.z += ss.z; } mm.compose(vv, qq,"),
+ ("  // barba con bigote y patillas;","""  // Juanvi: calvo con pelo blanco a los lados y cinta de deportista
+  set('juanvi', parts([[bola(.03, .042, .062), -.094, 1.612, -.022, '#f7f7f4'], [bola(.03, .042, .062), .094, 1.612, -.022, '#f7f7f4'], [bola(.086, .04, .034), 0, 1.6, -.096, '#f7f7f4'], [bola(.024, .008, .012), -.036, 1.654, .106, '#f7f7f4'], [bola(.024, .008, .012), .036, 1.654, .106, '#f7f7f4'], [new T.CylinderGeometry(.117, .119, .04, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#d8283a'], [new T.CylinderGeometry(.1192, .1198, .011, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#ffffff'], [bola(.018, .018, .014), 0, 1.688, -.124, '#d8283a'], [new T.BoxGeometry(.018, .075, .008), -.016, 1.645, -.13, '#d8283a'], [new T.BoxGeometry(.018, .065, .008), .016, 1.65, -.13, '#d8283a']]));
+  // barba con bigote y patillas;"""),
+])

@@ -64,7 +64,7 @@ A.init = function (scene) {
 };
 
 // ---------- gente: una sola malla instanciada, animada en el sombreador ----------
-var PN = 86, pedData = [];
+var PN = 88, pedData = [];
 function initPeds(scene) {
   var pos = [], nor = [], part = [], mat = [], idx = [], m = new T.Matrix4();
   function add(g, x, y, z, pt, mt, sx, sy, sz) { m.makeScale(sx || 1, sy || 1, sz || 1); m.setPosition(x, y, z); var P = g.attributes.position, N = g.attributes.normal, b = pos.length / 3, v = new T.Vector3(), i, nm = new T.Matrix3().getNormalMatrix(m); for (i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); mat.push(mt); } for (i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); }
@@ -94,7 +94,7 @@ function drawPeds(dt) {
   for (var i = 0; i < A.peds.length && n < PN; i++) {
     var p = A.peds[i], st = p.hide && p.seat; if (p.hide && !st || p.ghost) continue; if (st) { p.x = st.x + Math.cos(st.h) * .4 - Math.sin(st.h) * .12; p.z = st.z - Math.sin(st.h) * .4 - Math.cos(st.h) * .12; p.y = st.y - (st.K.off ? .2 : .2); p.h = st.h; p.sp = 0; p.arm = 1.05; }
     p.ph += dt * (2.2 + p.sp * 1.75) * (p.sp > .1 ? 1 : 0); var amp = clamp(p.sp * .22, 0, .95);
-    ee.set(p.swim ? 1.25 : -p.fall * 1.5, p.h, 0, 'YXZ'); qq.setFromEuler(ee); mm.compose(vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z), qq, ss.set(p.sc, p.sc, p.sc)); A.pm.setMatrixAt(n, mm); if (p.acc) accDraw(p);
+    ee.set(p.swim ? 1.25 : -p.fall * 1.5 + (p.vol || 0), p.h, 0, 'YXZ'); qq.setFromEuler(ee); vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z); if (p.vol) { ss.set(0, -.9 * p.sc, 0).applyQuaternion(qq); vv.x += ss.x; vv.y += ss.y + .9 * p.sc; vv.z += ss.z; } mm.compose(vv, qq, ss.set(p.sc, p.sc, p.sc)); A.pm.setMatrixAt(n, mm); if (p.acc) accDraw(p);
     a.iA.setXYZ(n, p.swim ? performance.now() * .006 : p.ph, p.swim ? .7 : amp, p.arm + (p.swim ? 1.8 : 0)); a.iB.setX(n, p.dob || 0); a.iSh.setXYZ(n, p.cSh.r, p.cSh.g, p.cSh.b); a.iPa.setXYZ(n, p.cPa.r, p.cPa.g, p.cPa.b); a.iSk.setXYZ(n, p.cSk.r, p.cSk.g, p.cSk.b); a.iHa.setXYZ(n, p.cHa.r, p.cHa.g, p.cHa.b);
     p.slot = n++;
   }
@@ -127,6 +127,8 @@ function initAcc(scene) {
   // bata de flores con toquilla, y moño con gafas
   (function () { var L = [[new T.CylinderGeometry(.2, .27, .62, 18, 1, true).scale(1, 1, .78), 0, .72, 0, '#4a3f5c'], [new T.CylinderGeometry(.16, .2, .4, 18, 1, true).scale(1.06, 1, .76), 0, 1.2, 0, '#4a3f5c'], [new T.CylinderGeometry(.1, .255, .27, 18, 1, true).scale(1, 1, .78), 0, 1.345, 0, '#8f5a6c'], [bola(.075, .04, .13), -.085, .05, .05, '#b0484f'], [bola(.075, .04, .13), .085, .05, .05, '#b0484f']]; for (var i = 0; i < 44; i++) { var a = i * 2.4, y = .45 + i % 11 * .068, r = y < 1.03 ? .27 - (y - .41) * .113 + .004 : .2; L.push([bola(.017, .017, .017), Math.sin(a) * r, y, Math.cos(a) * r * .78, i % 3 ? '#e3a9b8' : '#f0e2b0']); } set('bata', parts(L)); })();
   set('mono', parts([[bola(.07, .062, .07), 0, 1.755, -.07, '#f1efea'], [bola(.108, .09, .1), 0, 1.668, -.02, '#e6e3dc'], [new T.TorusGeometry(.027, .005, 6, 14), -.037, 1.627, .119, '#3a3230'], [new T.TorusGeometry(.027, .005, 6, 14), .037, 1.627, .119, '#3a3230'], [bola(.012, .004, .004), 0, 1.63, .122, '#3a3230']]));
+  // Juanvi: calvo con pelo blanco a los lados y cinta de deportista
+  set('juanvi', parts([[bola(.03, .042, .062), -.094, 1.612, -.022, '#f7f7f4'], [bola(.03, .042, .062), .094, 1.612, -.022, '#f7f7f4'], [bola(.086, .04, .034), 0, 1.6, -.096, '#f7f7f4'], [bola(.024, .008, .012), -.036, 1.654, .106, '#f7f7f4'], [bola(.024, .008, .012), .036, 1.654, .106, '#f7f7f4'], [new T.CylinderGeometry(.117, .119, .04, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#d8283a'], [new T.CylinderGeometry(.1192, .1198, .011, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#ffffff'], [bola(.018, .018, .014), 0, 1.688, -.124, '#d8283a'], [new T.BoxGeometry(.018, .075, .008), -.016, 1.645, -.13, '#d8283a'], [new T.BoxGeometry(.018, .065, .008), .016, 1.65, -.13, '#d8283a']]));
   // barba con bigote y patillas; el color lo pone el pelo de cada uno
   function bola(x, y, z) { return new T.SphereGeometry(1, 10, 8).scale(x, y, z); }
   set('barba', parts([[bola(.076, .068, .066), 0, 1.515, .047, '#ffffff'], [bola(.046, .05, .042), 0, 1.468, .072, '#ffffff'], [bola(.04, .012, .02), 0, 1.572, .108, '#ffffff'], [bola(.017, .055, .035), -.083, 1.565, .03, '#ffffff'], [bola(.017, .055, .035), .083, 1.565, .03, '#ffffff']]));
