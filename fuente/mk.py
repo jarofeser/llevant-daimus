@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read())
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read()).replace('//BARCA//',open('barca.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -290,3 +290,11 @@ P('site/index.html',[
  ('<div id="fade"></div>','<section id="futb"><header><b id="fmc"></b><button id="fuo">Rajarse</button></header><div id="fzo"><canvas id="fcv"></canvas><div id="fbn"><b id="fev"></b><span id="fes"></span></div></div><footer><span>Arrastra a los lados para mover tus muñecos</span><button id="fch">Chutar</button></footer></section><div id="fade"></div>'),
  ("#set{z-index:6;","#futb{display:none}#futb.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:5;background:#3a1a18;color:var(--tile);padding:calc(8px + var(--t)) calc(10px + var(--r)) calc(10px + var(--b)) calc(10px + var(--l));touch-action:none}#futb header,#futb footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}#fmc{font:400 26px Shrikhand,Georgia,serif}#fuo{min-height:44px;padding:0 15px;border-radius:13px;background:rgba(255,250,240,.14);color:inherit;font-weight:700}#fzo{position:relative;flex:1;min-height:0;touch-action:none;margin:6px 0}#fcv{position:absolute;inset:0;width:100%;height:100%;display:block}#fbn{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(.8);opacity:0;transition:.18s;pointer-events:none;text-align:center;background:rgba(255,250,240,.94);color:#3a1a18;border-radius:16px;padding:9px 18px;width:max-content;max-width:86%}#fbn.on{opacity:1;transform:translateX(-50%)}#fev{display:block;font:400 24px/1.15 Shrikhand,Georgia,serif;color:#b3301f}#fes{font-size:15px;font-weight:500}#futb footer span{font-size:14px;line-height:1.25;opacity:.85}#fch{min-width:132px;min-height:62px;border-radius:18px;background:var(--or);box-shadow:0 5px 0 #a34d02;font-size:19px;font-weight:700;color:var(--tile);touch-action:none}#fch:active{transform:translateY(4px);box-shadow:0 1px 0 #a34d02}@media(max-height:430px){#fmc{font-size:20px}#futb.on{padding-top:calc(4px + var(--t));padding-bottom:calc(4px + var(--b))}#fch{min-height:46px}#fzo{margin:2px 0}#fbn,#fbn.on{left:0;top:12%;transform:none;max-width:calc(50% - 130px);padding:7px 12px}#fev{font-size:19px}#fes{font-size:13px}}#set{z-index:6;"),
 ])
+
+# ===== decimoquinta versión: la barca de trencadís de la plaza =====
+P('site/js/game.js',[
+ ("futTick(dt); drunkTick(dt);","futTick(dt); if (W.barca) { var bd = Math.hypot(W.barca.x - x, W.barca.z - z); if (bd < 90) W.barca.tick(G.t, W.night); if (bd < 13 && !G.barca && !G.talk && !(tt > 0)) { G.barca = true; toast('Plaça de la Barca', 'La fuente de trencadís', 3); } else if (bd > 60) G.barca = false; } drunkTick(dt);"),
+ ("'Nou Salobre', 'El Portal'].forEach","'Nou Salobre', 'El Portal', 'Plaça de la Barca'].forEach"),
+ ("var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way","var l = n === 'Plaça de la Barca' ? W.barca : W.locs.filter(function (q) { return q.n === n; })[0]; G.way"),
+])
+P('site/index.html',[('<button id="go6">El Portal</button>','<button id="go6">El Portal</button><button id="go7">La Barca</button>')])

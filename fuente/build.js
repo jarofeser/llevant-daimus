@@ -455,6 +455,7 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 //ROJO//
 //SALOBRE//
 //PORTAL//
+//BARCA//
   W.special = {
     'El Portal': function (plate, k, l) { var a = W.portal.at; l[4] = [a(5.8, 5.6), a(3, 5.4), a(8.4, 5.4)]; },
     'Nou Salobre': function (plate, k, l) { var a = W.salobre.at; l[4] = [a(21, .9), a(23.5, -1.5), a(23, -4.4), a(21.6, -3)]; },
