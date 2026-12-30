@@ -354,3 +354,16 @@ P('site/js/actors.js',[
   set('mono', parts([[bola(.07, .062, .07), 0, 1.755, -.07, '#f1efea'], [bola(.108, .09, .1), 0, 1.668, -.02, '#e6e3dc'], [new T.TorusGeometry(.027, .005, 6, 14), -.037, 1.627, .119, '#3a3230'], [new T.TorusGeometry(.027, .005, 6, 14), .037, 1.627, .119, '#3a3230'], [bola(.012, .004, .004), 0, 1.63, .122, '#3a3230']]));
   // barba con bigote y patillas;"""),
 ])
+
+# ===== decimoctava versión: mapa grande con zoom =====
+s=open('site/js/game.js').read();a=s.index("function bigMap(on)");b=s.index("function gpsTick(dt)");s=s[:a]+open('mapa.js').read()+s[b:];open('site/js/game.js','w').write(s)
+P('site/js/game.js',[("$('big').addEventListener('click', mapTap);","mapaInit();")])
+P('site/js/world.js',[("  var mg = W.mini.getContext('2d'),","  W.tiles = tiles; var mg = W.mini.getContext('2d'),")])
+P('site/index.html',[
+ ('<b>Daimús</b><br><span>Toca una calle para marcar la ruta</span>','<b>Daimús</b><br><span id="mapt"></span>'),
+ ('<div id="mapw" class="scr"><canvas id="big"></canvas></div>','<div id="mapw"><canvas id="big"></canvas><div id="mz"><button id="mzy" aria-label="Centrar en mí"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z" fill="#123a5c"/></svg></button><button id="mza" aria-label="Acercar">+</button><button id="mzm" aria-label="Alejar">−</button></div></div>'),
+ ("#mapw{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}","#mapw{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}#mapw #big{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#mz{position:absolute;right:calc(12px + var(--r));bottom:calc(16px + var(--b));display:flex;flex-direction:column;gap:8px}#mz button{width:50px;height:50px;border:0;border-radius:15px;background:#fffaf0;color:#123a5c;font:700 27px/1 Rubik,sans-serif;display:grid;place-items:center;box-shadow:0 2px 9px rgba(9,40,58,.4);touch-action:manipulation}#mz button:disabled{opacity:.45}"),
+ ("#gos{display:flex;flex-wrap:wrap;gap:8px;","#gos{display:flex;flex:none;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;gap:8px;"),
+ ("#map span{font-size:14px}","#map span{font-size:14px}#mapt{display:block;min-height:42px;line-height:21px}@media(max-height:500px){#mapt{min-height:0}#map header{padding-top:calc(6px + var(--t));padding-bottom:6px}#map b{font-size:20px}}"),
+ ("#gos button{","#gos button{flex:none;white-space:nowrap;"),
+])

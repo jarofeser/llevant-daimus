@@ -1381,7 +1381,7 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 
   // --- minimapa sobre la foto aérea
   W.mini = canvas(1560, 1293, function (g, w, h) { g.fillStyle = '#17384f'; g.fillRect(0, 0, w, h); var s = w / 2390; g.setTransform(s, 0, 0, h / 1980, 0, 0); map.ot.forEach(function (t) { g.drawImage(tiles[t], (+t[1]) * 600, (+t[0]) * 490, 601, 491); }); g.fillStyle = 'rgba(255,250,240,.16)'; g.fillRect(0, 0, 2390, 1980); });
-  var mg = W.mini.getContext('2d'), mx = W.mini.width / (B0[1] - B0[0]), mz = W.mini.height / (B0[3] - B0[2]); W.ms = mx;
+  W.tiles = tiles; var mg = W.mini.getContext('2d'), mx = W.mini.width / (B0[1] - B0[0]), mz = W.mini.height / (B0[3] - B0[2]); W.ms = mx;
   mg.setTransform(mx, 0, 0, mz, -B0[0] * mx, -B0[2] * mz); mg.lineCap = mg.lineJoin = 'round';
   function path(w) { mg.beginPath(); for (var i = 0; i < w.p.length; i += 2) mg[i ? 'lineTo' : 'moveTo'](w.p[i], w.p[i + 1]); mg.stroke(); }
   map.w.forEach(function (w) { mg.strokeStyle = 'rgba(60,52,46,.75)'; mg.lineWidth = w.w + 3.5; if (w.t !== 2) path(w); }); map.w.forEach(function (w) { mg.strokeStyle = ['#fffdf7', '#f2c9ae', '#c2a878', '#77727a'][w.t]; mg.lineWidth = w.w + .5; path(w); });
