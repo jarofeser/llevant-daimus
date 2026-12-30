@@ -4,7 +4,7 @@ sea=cut("  W.seaU = {","  // --- calles\n")
 ways=cut("  var wg = W.wgrid","  var cAsp = lin")
 terr=cut("  W.locs.forEach(function (l) { if (l.k !== 'rest'","\n  // --- mallas por bloque").replace("trunk(x, z, .55); put2++;","trunk(x, z, .55); put2++;")
 rest=cut("  // montañas al oeste","  // --- minimapa")
-b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read()).replace('//BARCA//',open('barca.js').read()).replace('//NOBAR//',open('nobar.js').read())
+b=open('build.js').read().replace('//SEA//',sea).replace('//WAYS//',ways).replace('//TERR//',terr).replace('//REST//',rest).replace('//ROJO//',open('rojo.js').read()).replace('//SALOBRE//',open('salobre.js').read()).replace('//PORTAL//',open('portal.js').read()).replace('//BARCA//',open('barca.js').read()).replace('//NOBAR//',open('nobar.js').read()).replace('//HORAS24//',open('horas24.js').read())
 b=b.replace("cMetal), cEnd","cMetal)")
 i=o.index("function facades()");j=o.index("// ---------- suelo: tipos");k=o.index("// ---------- construcción ----------");l=o.index("function glow(rgb)")
 s=o[:i]+o[j:k]+b+o[l:]
@@ -367,3 +367,16 @@ P('site/index.html',[
  ("#map span{font-size:14px}","#map span{font-size:14px}#mapt{display:block;min-height:42px;line-height:21px}@media(max-height:500px){#mapt{min-height:0}#map header{padding-top:calc(6px + var(--t));padding-bottom:6px}#map b{font-size:20px}}"),
  ("#gos button{","#gos button{flex:none;white-space:nowrap;"),
 ])
+
+# ===== decimonovena versión: El 24 horas, Salva y los mamporros =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('salva.js').read()+"\n// ---------- patrullas ----------"),
+ ("ancianaInit(mk); ivanInit(mk);","ancianaInit(mk); h24Init(mk); ivanInit(mk);"),
+ ("else if (p.anc) ancianaTick(p, dt, d, to);","else if (p.anc) ancianaTick(p, dt, d, to); else if (p.salva) salvaTick(p, dt, d, to); else if (p.gol) golTick(p, dt, d);"),
+ ("nobarTick(dt); if (W.barca)","nobarTick(dt); h24Tick(dt); if (W.barca)"),
+ ("else beer(it.n); }\n  else if (a.k === 'shop')","else { if (it.beer > 1 && (G.beers || 0) < LIMIT) G.beers = (G.beers || 0) + 1; beer(it.n); } }\n  else if (a.k === 'shop')"),
+ ("fade(function () { var q = ll(97470, 14460); respawn(q[0], q[1]); G.cash = Math.max(0, G.cash - 20); toast('Te has despertado en el consultorio', 'La cura son 20 €', 4);","fade(function () { if (!salvaRescata()) { var q = ll(97470, 14460); respawn(q[0], q[1]); G.cash = Math.max(0, G.cash - 20); toast('Te has despertado en el consultorio', 'La cura son 20 €', 4); }"),
+ ("'Plaça de la Barca', 'Bar No Bar'].forEach","'Plaça de la Barca', 'Bar No Bar', 'El 24 horas'].forEach"),
+])
+P('site/index.html',[('<button id="go8">Bar No Bar</button>','<button id="go8">Bar No Bar</button><button id="go9">El 24 horas</button>')])
+P('site/js/actors.js',[("var PN = 80,","var PN = 86,")])

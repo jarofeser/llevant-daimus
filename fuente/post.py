@@ -106,6 +106,7 @@ def fla(a,b):
     return min((LineString([viejo[i],viejo[(i+1)%len(viejo)]]).distance(m),fl[i]) for i in range(len(viejo)))[1]
 B[cu][3]=[v for w in N for v in w];B[cu][4]=''.join(fla(a,b) for a,b in zip(N,N[1:]+N[:1]));st[str(gr)]='sal';print('salobre',cu,gr,B[cu][0],len(N),B[cu][4])
 d['loc'].append(['El Portal',-20.2,9.6,'bar'])
+d['loc'].append(['El 24 horas',-43.2,-162.2,'bar'])
 # El Portal: se vacía la esquina del edificio (la levanta portal.js) y se quitan sus dos balcones del catastro
 def st2(x,z): return (-(x+16.9)*.505-(z-16.6)*.863,(x+16.9)*.863-(z-16.6)*.505)
 def xy2(s,t): return (-16.9-.505*s+.863*t,16.6-.863*s-.505*t)
@@ -140,6 +141,18 @@ for i in range(len(B)):
 def fue3(q):
     c=Polygon(list(zip(q[::2],q[1::2]))).centroid;s,t=st3(c.x,c.y);return -4<s<18 and -4<t<15
 nb=len(bal);bal=[x for x in bal if not fue3(x[1])];print('nobar',c3,len(V3),len(N),B[c3][4],'balcones',nb-len(bal))
+# El 24 horas: se quita el extremo de la casa baja del paseo (lo levanta horas24.js)
+def st4(x,z): x+=45.7;z+=165.1;return (.533*x+.846*z,-.846*x+.533*z)
+def xy4(s,t): return (-45.7+.533*s-.846*t,-165.1+.846*s+.533*t)
+c4=[i for i in range(len(B)) if B[i][1]=='v' and P[i].contains(Point(*xy4(12,4)))][0];V4=list(zip(B[c4][3][::2],B[c4][3][1::2]));f4=B[c4][4]
+N=Polygon(V4).difference(Polygon([xy4(-3,-2),xy4(8.6,-2),xy4(8.6,14),xy4(-3,14)]));N=max(N.geoms,key=lambda q:q.area) if N.geom_type!='Polygon' else N
+N=[(round(x,2),round(z,2)) for x,z in Polygon(N.exterior).simplify(.03).exterior.coords[:-1]]
+if (cc(N)>0)!=(cc(V4)>0):N.reverse()
+def fl4(a,b):
+    m=Point((a[0]+b[0])/2,(a[1]+b[1])/2)
+    if st4(m.x,m.y)[0]<8.8:return '0'
+    return min((LineString([V4[i],V4[(i+1)%len(V4)]]).distance(m),f4[i]) for i in range(len(V4)))[1]
+B[c4][3]=[v for w in N for v in w];B[c4][4]=''.join(fl4(a,b) for a,b in zip(N,N[1:]+N[:1]));print('24 horas',c4,len(V4),len(N),B[c4][4])
 d.update(b=B,bal=bal,g=g,st=st)
 for b in B:
     if b[1]=='v' and Polygon(list(zip(b[3][::2],b[3][1::2]))).distance(Point(-231,-228))<1: b[6]=1;b[5]='#a8583c' if isinstance(b[5],str) else 0xa8583c;print('chalet',b[5],b[6])

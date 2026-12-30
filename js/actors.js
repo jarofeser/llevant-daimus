@@ -64,7 +64,7 @@ A.init = function (scene) {
 };
 
 // ---------- gente: una sola malla instanciada, animada en el sombreador ----------
-var PN = 80, pedData = [];
+var PN = 86, pedData = [];
 function initPeds(scene) {
   var pos = [], nor = [], part = [], mat = [], idx = [], m = new T.Matrix4();
   function add(g, x, y, z, pt, mt, sx, sy, sz) { m.makeScale(sx || 1, sy || 1, sz || 1); m.setPosition(x, y, z); var P = g.attributes.position, N = g.attributes.normal, b = pos.length / 3, v = new T.Vector3(), i, nm = new T.Matrix3().getNormalMatrix(m); for (i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); mat.push(mt); } for (i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); }

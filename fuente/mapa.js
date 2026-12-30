@@ -23,9 +23,9 @@ function drawBig() { if (MP.on) mpPinta(); }
 // lo que se señala: sitios, gente con estrella y encargos. p = prioridad, k = zoom desde el que sale
 function mpLista() {
   var L = [], m = A.pcar || P; function ad(x, z, t, c, r, p, k, g, s) { L.push({ x: x, z: z, t: t, c: c, r: r, p: p, k: k, g: g, s: s }); }
-  W.locs.forEach(function (l) { var b = l.k === 'rest' || l.k === 'bar'; ad(l.x, l.z, l.n, l.k === 'gel' ? '#1d7f9c' : b ? '#b5402b' : '#3d7a4a', 9, l.m ? 3 : 5, l.m ? 0 : .5, (CORTO[l.n] || l.n)[0], CORTO[l.n]); });
+  W.locs.forEach(function (l) { var b = l.k === 'rest' || l.k === 'bar'; ad(l.x, l.z, l.n, l.k === 'gel' ? '#1d7f9c' : b ? '#b5402b' : '#3d7a4a', 9, l.m ? 3 : 5, l.m ? 0 : .5, l.n === 'El 24 horas' ? '24' : (CORTO[l.n] || l.n)[0], CORTO[l.n]); });
   if (W.barca) ad(W.barca.x, W.barca.z, 'Plaça de la Barca', '#1d7f9c', 9, 3, 0, 'B', 'La Barca'); if (W.nobar) ad(W.nobar.at(3, 3)[0], W.nobar.at(3, 3)[1], 'Bar No Bar', '#b5402b', 9, 3, 0, 'N');
-  STARS.forEach(function (p) { if (p.anc || p.hide) return; var t = p.nom === 'Tete'; ad(p.x, p.z, t ? '' : p.nom, '#d99a00', t ? 6 : 9, 4, t ? 3 : /tetes|Iván|Maricamala/.test(p.nom) ? 1.6 : .8, '★'); });
+  STARS.forEach(function (p) { if (p.anc || p.hide || p.gol) return; var t = p.nom === 'Tete'; ad(p.x, p.z, t ? '' : p.nom, '#d99a00', t ? 6 : 9, 4, t ? 3 : /tetes|Iván|Maricamala|Salva/.test(p.nom) ? 1.6 : .8, '★'); });
   RK.m.forEach(function (q) { ad(q.position.x, q.position.z, MP.k > 4 ? 'Calzoncillo' : '', '#2f7d45', 5, 8, 1.4, ''); });
   blips().forEach(function (b) { ad(b[0], b[1], b[3] === 'E' ? 'Tía Empar' : b[3] === 'T' ? 'Pasajero' : b[2] === '#c22a5a' ? 'Destino' : b[2] === '#e8740c' ? 'Encargo' : '', b[2], 10, 1, 0, b[3] || (b[2] === '#c22a5a' ? '⚑' : '')); }); ad(m.x, m.z, 'Tú', '#123a5c', 10, 0, 0, ''); L[L.length - 1].yo = m.h; return L.sort(function (a, b) { return a.p - b.p; });
 }
@@ -74,7 +74,7 @@ function mpPinta() {
 }
 function mpCaja(p) { var a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (var i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 1]); d = Math.max(d, p[i + 1]); } return [a, b, c, d]; }
 // bloques rehechos a mano, que no están en el catastro del mapa
-function mpBloques() { if (MP.bl) return MP.bl; function R(at, s, t) { return [].concat(at(0, 0), at(s, 0), at(s, t), at(0, t)); } MP.bl = []; if (W.nobar) MP.bl.push(R(W.nobar.at, 17.85, 12.4)); if (W.portal) MP.bl.push(R(W.portal.at, 10.3, 8)); return MP.bl; }
+function mpBloques() { if (MP.bl) return MP.bl; function R(at, s, t) { return [].concat(at(0, 0), at(s, 0), at(s, t), at(0, t)); } MP.bl = []; if (W.nobar) MP.bl.push(R(W.nobar.at, 17.85, 12.4)); if (W.portal) MP.bl.push(R(W.portal.at, 10.3, 8)); if (W.h24) MP.bl.push(R(W.h24.at, 8.1, 8.3)); return MP.bl; }
 
 // toque: un sitio, o la calle más cercana; repetido sobre el destino, lo quita
 function mpToca(sx, sy) {

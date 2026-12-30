@@ -451,13 +451,15 @@ W.build = function (map, groundImg, tiles, scene, done, progress) {
 
   // --- locales y rótulos
   // Trangol: pérgola de madera, bombillas y sofás blancos sobre la arena
-  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Chupito', p: 3, hurt: 10 }], 'El Portal': [{ n: 'Bravas', p: 5, h: 45 }, { n: 'Tercio', p: 3, beer: 1 }], 'Nou Salobre': [{ n: 'Tabla de quesos', p: 8, h: 60 }, { n: 'Copa de vino', p: 3, beer: 1 }], 'Camping L’Aventura': [{ n: 'Sardinas', p: 6, h: 60 }, { n: 'Agua', p: 1, h: 10 }], 'Supermercado Charter': [{ n: 'Bocadillo', p: 3, h: 45 }, { n: 'Café', p: 1, sober: 1 }], 'La Última': [{ n: 'Agua', p: 1, h: 10 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
+  var MENU = { 'Chiringuito Trangol': [{ n: 'Kikos', p: 2, h: 40 }, { n: 'Alhambra verde', p: 3, beer: 1 }], 'Casa Carmen': [{ n: 'Tellinas', p: 9, h: 70 }, { n: 'Tercio de Mahou', p: 3, beer: 1 }], 'Mala Pécora': [{ n: 'Cubata', p: 6, hurt: 25 }, { n: 'Chupito', p: 3, hurt: 10 }], 'El 24 horas': [{ n: 'Cerveza', p: 2, beer: 1 }, { n: 'Cubata', p: 5, beer: 2 }], 'El Portal': [{ n: 'Bravas', p: 5, h: 45 }, { n: 'Tercio', p: 3, beer: 1 }], 'Nou Salobre': [{ n: 'Tabla de quesos', p: 8, h: 60 }, { n: 'Copa de vino', p: 3, beer: 1 }], 'Camping L’Aventura': [{ n: 'Sardinas', p: 6, h: 60 }, { n: 'Agua', p: 1, h: 10 }], 'Supermercado Charter': [{ n: 'Bocadillo', p: 3, h: 45 }, { n: 'Café', p: 1, sober: 1 }], 'La Última': [{ n: 'Agua', p: 1, h: 10 }, { n: 'Botella especial', p: 0, kill: 1 }], 'Divino Beach': [{ n: 'Pizza', p: 11, h: 80 }, { n: 'Limonada', p: 3, h: 25 }] };
 //ROJO//
 //SALOBRE//
 //PORTAL//
 //BARCA//
 //NOBAR//
+//HORAS24//
   W.special = {
+    'El 24 horas': function (plate, k, l) { var a = W.h24.at; l[4] = [a(6.7, -1.7), a(1.3, -2.1), a(3.4, -9.1)]; },
     'El Portal': function (plate, k, l) { var a = W.portal.at; l[4] = [a(5.8, 5.6), a(3, 5.4), a(8.4, 5.4)]; },
     'Nou Salobre': function (plate, k, l) { var a = W.salobre.at; l[4] = [a(21, .9), a(23.5, -1.5), a(23, -4.4), a(21.6, -3)]; },
     // Camping L'Aventura: fachada encalada junto a la carretera de la playa, calle interior, piscina y parcelas.
