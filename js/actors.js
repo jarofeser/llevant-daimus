@@ -64,7 +64,7 @@ A.init = function (scene) {
 };
 
 // ---------- gente: una sola malla instanciada, animada en el sombreador ----------
-var PN = 76, pedData = [];
+var PN = 80, pedData = [];
 function initPeds(scene) {
   var pos = [], nor = [], part = [], mat = [], idx = [], m = new T.Matrix4();
   function add(g, x, y, z, pt, mt, sx, sy, sz) { m.makeScale(sx || 1, sy || 1, sz || 1); m.setPosition(x, y, z); var P = g.attributes.position, N = g.attributes.normal, b = pos.length / 3, v = new T.Vector3(), i, nm = new T.Matrix3().getNormalMatrix(m); for (i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); mat.push(mt); } for (i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); }
@@ -76,12 +76,12 @@ function initPeds(scene) {
   add(lat([[.001, .8], [.1, .8], [.15, .86], [.152, .95]], 14), 0, 0, 0, 0, 2, 1, 1, .68);
   [-1, 1].forEach(function (s, i) { add(lat([[.05, .09], [.054, .3], [.064, .48], [.08, .68], [.088, .86], [.06, .92]], 10), s * .08, 0, 0, 1 + i, 2, 1, 1, 1.06); add(sph, s * .082, .055, .045, 1 + i, 4, .048, .05, .125); add(sph, s * .082, .02, .045, 1 + i, 3, .052, .022, .132); add(sph, s * .188, 1.345, 0, 3 + i, 1, .062, .07, .066); add(lat([[.05, 1.12], [.057, 1.13], [.058, 1.25], [.056, 1.36]], 10), s * .206, 0, 0, 3 + i, 1); add(lat([[.024, .82], [.033, .95], [.038, 1.06], [.043, 1.2]], 8), s * .21, 0, 0, 3 + i, 0); add(sph, s * .212, .775, .008, 3 + i, 0, .027, .055, .038); });
   var g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('part', new T.Float32BufferAttribute(part, 1)); g.setAttribute('mt', new T.Float32BufferAttribute(mat, 1)); g.setIndex(idx);
-  ['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (n) { g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(PN * 3), 3)); });
+  g.setAttribute('iB', new T.InstancedBufferAttribute(new Float32Array(PN), 1)); ['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (n) { g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(PN * 3), 3)); });
   var mt = new T.MeshLambertMaterial({ color: 0xffffff });
   mt.onBeforeCompile = function (s) {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part,mt;attribute vec3 iA,iSh,iPa,iSk,iHa;varying vec3 vC;vec3 rx(vec3 p,float a,float y){p.y-=y;float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);p.y+=y;return p;}')
-      .replace('#include <beginnormal_vertex>', 'float an=0.,py=0.;float aR=iA.z,aL=iA.z,fl=0.;if(iA.z>9.){aL=0.;aR=iA.z-10.;if(aR>9.){aR-=10.;fl=1.;}}bool mano=fl>.5&&part>2.5&&part<3.5&&position.y<.835;float sw=sin(iA.x)*iA.y;if(part>.5&&part<1.5){an=sw;py=.9;}else if(part>1.5&&part<2.5){an=-sw;py=.9;}else if(part>2.5&&part<3.5){an=-sw*.8-aR;py=1.36;}else if(part>3.5){an=sw*.8-aL;py=1.36;}vec3 objectNormal=rx(mano?rx(normal,.95,0.):normal,an,0.);')
-      .replace('#include <begin_vertex>', 'vec3 transformed=rx(mano?rx(position,.95,.835):position,an,py);transformed.y+=abs(cos(iA.x))*iA.y*.05;vC=mt<.5?iSk:mt<1.5?iSh:mt<2.5?iPa:mt<3.5?iHa:vec3(.05,.05,.06);');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part,mt,iB;attribute vec3 iA,iSh,iPa,iSk,iHa;varying vec3 vC;vec3 rx(vec3 p,float a,float y){p.y-=y;float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);p.y+=y;return p;}')
+      .replace('#include <beginnormal_vertex>', 'float an=0.,py=0.;float aR=iA.z,aL=iA.z,fl=0.;if(iA.z>9.){aL=0.;aR=iA.z-10.;if(aR>9.){aR-=10.;fl=1.;}}bool mano=fl>.5&&part>2.5&&part<3.5&&position.y<.835;float sw=sin(iA.x)*iA.y;if(part>.5&&part<1.5){an=sw;py=.9;}else if(part>1.5&&part<2.5){an=-sw;py=.9;}else if(part>2.5&&part<3.5){an=-sw*.8-aR;py=1.36;}else if(part>3.5){an=sw*.8-aL;py=1.36;}vec3 objectNormal=rx(mano?rx(normal,.95,0.):normal,an,0.);float dob=part>2.5?iB:part<.5?iB*smoothstep(.84,1.06,position.y):0.;objectNormal=rx(objectNormal,dob,0.);')
+      .replace('#include <begin_vertex>', 'vec3 transformed=rx(mano?rx(position,.95,.835):position,an,py);transformed=rx(transformed,dob,.93);transformed.y+=abs(cos(iA.x))*iA.y*.05;vC=mt<.5?iSk:mt<1.5?iSh:mt<2.5?iPa:mt<3.5?iHa:vec3(.05,.05,.06);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vC;');
   };
   A.pm = new T.InstancedMesh(g, mt, PN); A.pm.frustumCulled = false; A.pm.castShadow = true; scene.add(A.pm);
@@ -95,10 +95,10 @@ function drawPeds(dt) {
     var p = A.peds[i], st = p.hide && p.seat; if (p.hide && !st || p.ghost) continue; if (st) { p.x = st.x + Math.cos(st.h) * .4 - Math.sin(st.h) * .12; p.z = st.z - Math.sin(st.h) * .4 - Math.cos(st.h) * .12; p.y = st.y - (st.K.off ? .2 : .2); p.h = st.h; p.sp = 0; p.arm = 1.05; }
     p.ph += dt * (2.2 + p.sp * 1.75) * (p.sp > .1 ? 1 : 0); var amp = clamp(p.sp * .22, 0, .95);
     ee.set(p.swim ? 1.25 : -p.fall * 1.5, p.h, 0, 'YXZ'); qq.setFromEuler(ee); mm.compose(vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z), qq, ss.set(p.sc, p.sc, p.sc)); A.pm.setMatrixAt(n, mm); if (p.acc) accDraw(p);
-    a.iA.setXYZ(n, p.swim ? performance.now() * .006 : p.ph, p.swim ? .7 : amp, p.arm + (p.swim ? 1.8 : 0)); a.iSh.setXYZ(n, p.cSh.r, p.cSh.g, p.cSh.b); a.iPa.setXYZ(n, p.cPa.r, p.cPa.g, p.cPa.b); a.iSk.setXYZ(n, p.cSk.r, p.cSk.g, p.cSk.b); a.iHa.setXYZ(n, p.cHa.r, p.cHa.g, p.cHa.b);
+    a.iA.setXYZ(n, p.swim ? performance.now() * .006 : p.ph, p.swim ? .7 : amp, p.arm + (p.swim ? 1.8 : 0)); a.iB.setX(n, p.dob || 0); a.iSh.setXYZ(n, p.cSh.r, p.cSh.g, p.cSh.b); a.iPa.setXYZ(n, p.cPa.r, p.cPa.g, p.cPa.b); a.iSk.setXYZ(n, p.cSk.r, p.cSk.g, p.cSk.b); a.iHa.setXYZ(n, p.cHa.r, p.cHa.g, p.cHa.b);
     p.slot = n++;
   }
-  accEnd(); A.pm.count = n; A.pm.instanceMatrix.needsUpdate = true; ['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (k) { a[k].needsUpdate = true; });
+  accEnd(); A.pm.count = n; A.pm.instanceMatrix.needsUpdate = true; ['iB', 'iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (k) { a[k].needsUpdate = true; });
 }
 
 // ---------- ambiente del Arena: parejas, drags, gente bailando ----------
@@ -116,6 +116,14 @@ function initAcc(scene) {
   set('baston', parts([[cy(.016, .82), 0, -.38, .02, '#6b4630'], [new T.TorusGeometry(.055, .015, 6, 10, 3.2), .055, .03, .02, '#6b4630']]));
   set('oxigeno', parts([[cy(.075, .5), -.36, .42, -.12, '#3f8f6a'], [cy(.03, .09), -.36, .71, -.12, '#b9bfc2'], [new T.BoxGeometry(.2, .03, .2), -.36, .15, -.12, '#33363a'], [cy(.012, .75), -.36, .55, -.23, '#33363a'], [cy(.009, .72), -.25, 1.08, -.02, '#cfe3e6', .12], [new T.TorusGeometry(.1, .007, 5, 14), 0, 1.565, .025, '#cfe3e6', 1.45], [new T.BoxGeometry(.05, .016, .02), 0, 1.57, .125, '#cfe3e6']]));
   set('botella', parts([[cy(.036, .17), 0, .02, 0, '#1f7a3d'], [cy(.014, .1), 0, .15, 0, '#1f7a3d'], [cy(.037, .07), 0, .02, 0, '#e9dfb8'], [cy(.016, .02), 0, .2, 0, '#d8b13a']]));
+  // chilaba de rayas con capucha, y sus mangas
+  (function () {
+    var P1 = [], C = [], I = [], pr = [[.075, 1.475], [.13, 1.445], [.215, 1.395], [.222, 1.28], [.205, 1.08], [.225, .85], [.262, .5], [.3, .1]], n = 60, i, j, o, cr = lin('#eadfc6'), ma = lin('#8d6a45'), hi = lin('#c9a24a');
+    for (i = 0; i < n; i++) { var c = i === 0 || i === n - 1 ? hi : i % 5 === 2 ? ma : cr; for (j = 0; j < pr.length; j++) for (o = 0; o < 2; o++) { var a = (i + o) / n * 6.28318, ap = j < 5 ? .7 : .7 + (j - 4) * .1; P1.push(Math.sin(a) * pr[j][0], pr[j][1], Math.cos(a) * pr[j][0] * ap); C.push(c.r, c.g, c.b); } for (j = 0; j < pr.length - 1; j++) { o = i * pr.length * 2 + j * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } }
+    var g = new T.BufferGeometry(), h = parts([[bola(.115, .15, .075), 0, 1.4, -.155, '#e2d5b8', .35], [bola(.05, .1, .035), 0, 1.24, -.2, '#8d6a45', .25], [bola(.05, .03, .11), -.08, .035, .05, '#d9a52c'], [bola(.05, .03, .11), .08, .035, .05, '#d9a52c']]), hp = h.attributes, b = P1.length / 3; g.setAttribute('position', new T.Float32BufferAttribute(P1, 3)); g.setIndex(I); g.computeVertexNormals(); var N = Array.from(g.attributes.normal.array); for (i = 0; i < hp.position.count; i++) { P1.push(hp.position.getX(i), hp.position.getY(i), hp.position.getZ(i)); N.push(hp.normal.getX(i), hp.normal.getY(i), hp.normal.getZ(i)); C.push(hp.color.getX(i), hp.color.getY(i), hp.color.getZ(i)); } for (i = 0; i < h.index.count; i++) I.push(b + h.index.getX(i));
+    g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P1, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); set('chilaba', g);
+    set('manga', parts([[new T.CylinderGeometry(.075, .115, .5, 12, 1, true), 0, -.24, 0, '#eadfc6'], [new T.CylinderGeometry(.116, .118, .035, 12, 1, true), 0, -.475, 0, '#8d6a45'], [bola(.078, .08, .078), 0, 0, 0, '#eadfc6']]));
+  })();
   // barba con bigote y patillas; el color lo pone el pelo de cada uno
   function bola(x, y, z) { return new T.SphereGeometry(1, 10, 8).scale(x, y, z); }
   set('barba', parts([[bola(.076, .068, .066), 0, 1.515, .047, '#ffffff'], [bola(.046, .05, .042), 0, 1.468, .072, '#ffffff'], [bola(.04, .012, .02), 0, 1.572, .108, '#ffffff'], [bola(.017, .055, .035), -.083, 1.565, .03, '#ffffff'], [bola(.017, .055, .035), .083, 1.565, .03, '#ffffff']]));
@@ -129,7 +137,7 @@ function initAcc(scene) {
   var P = [], N = [], I = [], sp = new T.SphereGeometry(1, 9, 7); [[0, 1.78, -.02, .17], [-.12, 1.7, -.04, .13], [.12, 1.7, -.04, .13], [-.14, 1.54, -.06, .11], [.14, 1.54, -.06, .11], [0, 1.6, -.13, .16], [0, 1.9, -.03, .11]].forEach(function (s) { var o = P.length / 3, a = sp.attributes.position, n = sp.attributes.normal; for (var i = 0; i < a.count; i++) { P.push(a.getX(i) * s[3] + s[0], a.getY(i) * s[3] + s[1], a.getZ(i) * s[3] + s[2]); N.push(n.getX(i), n.getY(i), n.getZ(i)); } for (i = 0; i < sp.index.count; i++) I.push(o + sp.index.getX(i)); }); var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); set('peluca', white(g));
 }
 var am = new T.Matrix4(), am2 = new T.Matrix4();
-function accDraw(p) { for (var i = 0; i < p.acc.length; i++) { var k = p.acc[i], A1 = ACC[k[0]]; if (A1.n >= ACN) continue; am.copy(mm); if (k[0] === 'abanico') { var a = p.arm; am2.makeRotationZ(Math.sin(p.ph * 1.6) * .5); am2.setPosition(.212, 1.36 - .58 * Math.cos(a), .58 * Math.sin(a) + .03); am.multiply(am2); } if (k[0] === 'botella') { am2.makeRotationX(-.15); am2.setPosition(.23, 1.38 - .58 * Math.cos(p.arm), .58 * Math.sin(p.arm) + .05); am.multiply(am2); } if (k[0] === 'baston') { var e = p.arm; am2.makeRotationX(-e); am2.setPosition(.23, 1.36 - .56 * Math.cos(e), .56 * Math.sin(e) + .05); am.multiply(am2); } A1.m.setMatrixAt(A1.n, am); A1.m.setColorAt(A1.n, k[1] || WHT); A1.n++; } }
+function accDraw(p) { for (var i = 0; i < p.acc.length; i++) { var k = p.acc[i], A1 = ACC[k[0]]; if (A1.n >= ACN) continue; am.copy(mm); if (k[0] === 'abanico') { var a = p.arm; am2.makeRotationZ(Math.sin(p.ph * 1.6) * .5); am2.setPosition(.212, 1.36 - .58 * Math.cos(a), .58 * Math.sin(a) + .03); am.multiply(am2); } if (k[0] === 'botella') { var bd = p.arm > 9, ba = bd ? p.arm - 10 : p.arm; am2.makeRotationX(-.15 - (bd ? Math.max(0, ba - .7) * 1.25 : 0)); am2.setPosition(bd ? -.23 : .23, 1.38 - .58 * Math.cos(ba), .58 * Math.sin(ba) + .05); am.multiply(am2); } if (k[0] === 'manga') { var mw = Math.sin(p.ph) * clamp(p.sp * .22, 0, .95) * .8; for (var ms = -1; ms < 2; ms += 2) { am.copy(mm); am2.makeRotationX(ms * mw - p.arm); am2.setPosition(ms * .2, 1.36, 0); am.multiply(am2); A1.m.setMatrixAt(A1.n, am); A1.m.setColorAt(A1.n++, WHT); } continue; } if (k[0] === 'baston') { var e = p.arm; am2.makeRotationX(-e); am2.setPosition(.23, 1.36 - .56 * Math.cos(e), .56 * Math.sin(e) + .05); am.multiply(am2); } A1.m.setMatrixAt(A1.n, am); A1.m.setColorAt(A1.n, k[1] || WHT); A1.n++; } }
 var WHT = new T.Color(1, 1, 1);
 function accEnd() { for (var k in ACC) { var a = ACC[k]; a.m.count = a.n; a.m.visible = a.n > 0; a.m.instanceMatrix.needsUpdate = true; if (a.m.instanceColor) a.m.instanceColor.needsUpdate = true; a.n = 0; } }
 function clubAI(p, dt) {

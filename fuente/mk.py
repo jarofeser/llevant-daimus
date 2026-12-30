@@ -298,3 +298,38 @@ P('site/js/game.js',[
  ("var l = W.locs.filter(function (q) { return q.n === n; })[0]; G.way","var l = n === 'Plaça de la Barca' ? W.barca : W.locs.filter(function (q) { return q.n === n; })[0]; G.way"),
 ])
 P('site/index.html',[('<button id="go6">El Portal</button>','<button id="go6">El Portal</button><button id="go7">La Barca</button>')])
+
+# ===== decimosexta versión: Pasow, y Charly y Ricky de día y de noche =====
+P('site/js/game.js',[
+ ("// ---------- patrullas ----------",open('pasow.js').read()+"\n// ---------- patrullas ----------"),
+ ("charlyInit(mk); ivanInit(mk);","charlyInit(mk); amigosInit(mk); ivanInit(mk);"),
+ ("else if (p.charly) charlyTick(p, dt, d, to);","else if (p.charly) { if (esNoche() || !charlyDia(p, dt, d, to)) { p.dia = false; charlyTick(p, dt, d, to); } } else if (p.ricky) rickyTick(p, dt, d, to); else if (p.pasow) pasowTick(p, dt, d, to);"),
+ ("&& !p.charly && Math.hypot(p.x - x","&& !(p.charly && !p.dia) && !(p.pasow && (AB || p.va)) && Math.hypot(p.x - x"),
+ ("Math.abs(p.y - P.y) < 1) return p; } return null; }","Math.abs(p.y - P.y) < 1 && (!b0 || Math.hypot(p.x - x, p.z - z) < Math.hypot(b0.x - x, b0.z - z))) b0 = p; } return b0; }"),
+ ("function starNear(x, z) { for","function starNear(x, z) { var b0 = null; for"),
+ ("  var N = 'Charly'; G.who = p; CHB.s = 0;","  if (p.dia) return charlyTarde(p); var N = 'Charly'; G.who = p; CHB.s = 0;"),
+ ("G.calz = sv.calz || 0;","G.calz = sv.calz || 0; G.abr = sv.abr || 0;"),
+ ("calz: G.calz || 0,","calz: G.calz || 0, abr: G.abr || 0,"),
+ ("G.pages = {}; G.calz = 0;","G.pages = {}; G.calz = 0; G.abr = 0;"),
+ ("' · Calzoncillos de Ricky ' + (G.calz || 0)","' · Calzoncillos de Ricky ' + (G.calz || 0) + ' · Abrazos ' + (G.abr || 0)"),
+ ("S.horn = safe(","S.puaj = safe(function (v) { for (var i = 0; i < 7; i++) tone(95 + Math.random() * 70 - i * 6, c.currentTime + i * .13, .16, .16 * v, 'sawtooth'); }); S.horn = safe("),
+])
+P('site/js/actors.js',[
+ ("var PN = 76,","var PN = 80,"),
+ ("attribute float part,mt;","attribute float part,mt,iB;"),
+ ("['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (n) { g.setAttribute(","g.setAttribute('iB', new T.InstancedBufferAttribute(new Float32Array(PN), 1)); ['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (n) { g.setAttribute("),
+ ("rx(mano?rx(normal,.95,0.):normal,an,0.);'","rx(mano?rx(normal,.95,0.):normal,an,0.);float dob=part>2.5?iB:part<.5?iB*smoothstep(.84,1.06,position.y):0.;objectNormal=rx(objectNormal,dob,0.);'"),
+ ("position,an,py);","position,an,py);transformed=rx(transformed,dob,.93);"),
+ ("a.iSh.setXYZ(n,","a.iB.setX(n, p.dob || 0); a.iSh.setXYZ(n,"),
+ ("A.pm.instanceMatrix.needsUpdate = true; ['iA',","A.pm.instanceMatrix.needsUpdate = true; ['iB', 'iA',"),
+ ("{ am2.makeRotationX(-.15); am2.setPosition(.23, 1.38 - .58 * Math.cos(p.arm), .58 * Math.sin(p.arm) + .05); am.multiply(am2); }","{ var bd = p.arm > 9, ba = bd ? p.arm - 10 : p.arm; am2.makeRotationX(-.15 - (bd ? Math.max(0, ba - .7) * 1.25 : 0)); am2.setPosition(bd ? -.23 : .23, 1.38 - .58 * Math.cos(ba), .58 * Math.sin(ba) + .05); am.multiply(am2); } if (k[0] === 'manga') { var mw = Math.sin(p.ph) * clamp(p.sp * .22, 0, .95) * .8; for (var ms = -1; ms < 2; ms += 2) { am.copy(mm); am2.makeRotationX(ms * mw - p.arm); am2.setPosition(ms * .2, 1.36, 0); am.multiply(am2); A1.m.setMatrixAt(A1.n, am); A1.m.setColorAt(A1.n++, WHT); } continue; }"),
+ ("  // barba con bigote y patillas;","""  // chilaba de rayas con capucha, y sus mangas
+  (function () {
+    var P1 = [], C = [], I = [], pr = [[.075, 1.475], [.13, 1.445], [.215, 1.395], [.222, 1.28], [.205, 1.08], [.225, .85], [.262, .5], [.3, .1]], n = 60, i, j, o, cr = lin('#eadfc6'), ma = lin('#8d6a45'), hi = lin('#c9a24a');
+    for (i = 0; i < n; i++) { var c = i === 0 || i === n - 1 ? hi : i % 5 === 2 ? ma : cr; for (j = 0; j < pr.length; j++) for (o = 0; o < 2; o++) { var a = (i + o) / n * 6.28318, ap = j < 5 ? .7 : .7 + (j - 4) * .1; P1.push(Math.sin(a) * pr[j][0], pr[j][1], Math.cos(a) * pr[j][0] * ap); C.push(c.r, c.g, c.b); } for (j = 0; j < pr.length - 1; j++) { o = i * pr.length * 2 + j * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } }
+    var g = new T.BufferGeometry(), h = parts([[bola(.115, .15, .075), 0, 1.4, -.155, '#e2d5b8', .35], [bola(.05, .1, .035), 0, 1.24, -.2, '#8d6a45', .25], [bola(.05, .03, .11), -.08, .035, .05, '#d9a52c'], [bola(.05, .03, .11), .08, .035, .05, '#d9a52c']]), hp = h.attributes, b = P1.length / 3; g.setAttribute('position', new T.Float32BufferAttribute(P1, 3)); g.setIndex(I); g.computeVertexNormals(); var N = Array.from(g.attributes.normal.array); for (i = 0; i < hp.position.count; i++) { P1.push(hp.position.getX(i), hp.position.getY(i), hp.position.getZ(i)); N.push(hp.normal.getX(i), hp.normal.getY(i), hp.normal.getZ(i)); C.push(hp.color.getX(i), hp.color.getY(i), hp.color.getZ(i)); } for (i = 0; i < h.index.count; i++) I.push(b + h.index.getX(i));
+    g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P1, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); set('chilaba', g);
+    set('manga', parts([[new T.CylinderGeometry(.075, .115, .5, 12, 1, true), 0, -.24, 0, '#eadfc6'], [new T.CylinderGeometry(.116, .118, .035, 12, 1, true), 0, -.475, 0, '#8d6a45'], [bola(.078, .08, .078), 0, 0, 0, '#eadfc6']]));
+  })();
+  // barba con bigote y patillas;"""),
+])
