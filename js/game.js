@@ -772,6 +772,14 @@ function juanviTick(p, dt, d, to) {
   globoTick(p.B, p, dt, d, 2.15, k === 's' ? null : JVF, 5);
 }
 
+// ---------- volante ----------
+function volante(c, dt, tec, pal, freno) {
+  if (c.vt === undefined) c.vt = 0; var v = Math.abs(A.speed(c)), x;
+  if (tec) { if (c.vt * tec < 0) c.vt += tec * 6 * dt; c.vt = clamp(c.vt + tec * lerp(3.1, 2.1, clamp(v / 25, 0, 1)) * dt, -1, 1); } else c.vt -= clamp(c.vt, -5 * dt, 5 * dt);
+  x = tec ? (c.vt < 0 ? -1 : 1) * Math.pow(Math.abs(c.vt), 1.2) : c.vt; if (Math.abs(pal) > .02) x = (pal < 0 ? -1 : 1) * Math.pow(Math.min(1, Math.abs(pal)), 1.5);
+  // ángulo que aguantan las ruedas a esa velocidad, frente al que pediría A.drive
+  var tope = Math.min(.6, Math.atan((freno ? 26 : 18) * c.K.wb * 2 / Math.max(1, v * v))); return clamp(x, -1, 1) * Math.min(1, tope / lerp(.62, .13, clamp(v / 38, 0, 1)));
+}
 // ---------- patrullas ----------
 function raise(n) { if (n > G.alert) { setAlert(n); toast('La patrulla te busca', 'Piérdelos de vista hasta que se apaguen las luces', 3.4); } G.cool = 0; }
 function setAlert(n) { G.alert = n; G.cool = 0; for (var i = 1; i < 4; i++) $('p' + i).className.baseVal = i <= n ? 'on' : ''; $('pat').style.opacity = n ? 1 : 0; Snd.siren(n > 0); }
@@ -1033,7 +1041,7 @@ function perf(dt) { if (G.q !== 'auto' || G.state !== 'play') return; fpsN++; fp
 function tick(dt) {
   G.t += dt; G.hour = (G.hour + dt / 60) % 24; var c = A.pcar, m = c || P;
   if (G.state === 'menu') { var a = G.t * .05 + 2.35; W.setTime(19.1, { x: 20, z: 0 }, G.t); cam.position.set(70 + Math.cos(a) * 120, 24, 10 + Math.sin(a) * 120); cam.lookAt(-10, 12, -10); W.update(20, 0, 900); populate(26, 10, dt); foes = A.cars.concat(A.peds); A.cars.forEach(function (q) { if (q.mode === 'traffic') A.traffic(q, dt, foes); }); A.peds.forEach(function (p) { if (p !== P && p !== EMP) A.pedAI(p, dt, A.cars); }); A.draw(dt, cam.position, W.night, G.t); return; }
-  if (c) { var steer = (K.a || K.arrowleft ? 1 : 0) - (K.d || K.arrowright ? 1 : 0) - joy.x, thr = (K.w || K.arrowup || btn.gas ? 1 : 0) - (K.s || K.arrowdown || btn.brk ? 1 : 0), hand = K[' '] || btn.hand; if (G.drunk > 0) { var wz = woozy(-steer, thr); steer = clamp(-wz[0] * 1.2, -1, 1); thr = clamp(wz[1], -1, 1); } if (G.talk) { thr = 0; hand = true; } thrIn = thr > 0;
+  if (c) { var steer = volante(c, dt, (K.a || K.arrowleft ? 1 : 0) - (K.d || K.arrowright ? 1 : 0), -joy.x, K[' '] || btn.hand), thr = (K.w || K.arrowup || btn.gas ? 1 : 0) - (K.s || K.arrowdown || btn.brk ? 1 : 0), hand = K[' '] || btn.hand; if (G.drunk > 0) { var wz = woozy(-steer, thr); steer = clamp(-wz[0] * 1.2, -1, 1); thr = clamp(wz[1], -1, 1); } if (G.talk) { thr = 0; hand = true; } thrIn = thr > 0;
     // coche encajado: tras unos segundos acelerando sin moverse, vuelve a la calle
     if (thr && !G.talk && !(G.cd > 0) && Math.abs(A.speed(c)) < 1.2 && c.hp > 0) { G.stk = (G.stk || 0) + dt; if (G.stk > 3) { G.stk = 0; var rw = W.nearWay(c.x, c.z, true); if (rw) { var hh = Math.atan2(rw.dx, rw.dz); if (Math.cos(hh - c.h) < 0 && !rw.w.o) hh += Math.PI; c.x = rw.x; c.z = rw.z; c.h = hh; c.vx = c.vz = c.spin = 0; toast('De vuelta a la calle', 'El coche se había quedado encajado', 2.2); } } } else G.stk = 0; c.brk = thr < 0 || hand; A.drive(c, dt, thr, clamp(steer, -1, 1), hand); P.x = c.x; P.z = c.z; P.y = c.y; if (c.slip > 3.5 && Math.random() < .3) Snd.skid(); if (W.height(c.x, c.z) < -1.7) { toast('El coche se ha ahogado', 'La sal no perdona', 3); c.hp = 0; c.vx = c.vz = 0; P.hide = false; c.mode = 'left'; c.onHit = null; A.pcar = null; document.body.classList.remove('drv'); } if (c.hp < 35 && Math.random() < dt * 14) { if (!FX) fxInit(); spark(c.x + Math.sin(c.h) * 1.5, c.y + 1, c.z + Math.cos(c.h) * 1.5, (Math.random() - .5), 1.8, (Math.random() - .5), c.hp <= 0 ? warm : white2, .9, -1); } }
   else walk(dt);

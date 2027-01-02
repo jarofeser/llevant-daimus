@@ -28,8 +28,8 @@ function carGeometry(type, paint) {
   function bx(x, y, z, sx, sy, sz, c) { B.box(x, y, z, sz, sy, sx, 0, 1, c); }
   bx(0, .2, 0, w - .3, .25, K.L - .5, dk); bx(0, .3, hl - .02, w - .2, .17, .12, tr); bx(0, .3, -hl + .02, w - .2, .17, .12, tr);
   bx(0, .44, hl + .0, .5, .13, .06, wh); bx(0, .5, -hl - .0, .5, .13, .06, wh);
-  [1, -1].forEach(function (s) { bx(s * (w / 2 - .27), hood - .25, hl - .06, .36, .15, .1, wh); bx(s * (w / 2 - .22), belt - .22, -hl + .05, .26, .18, .1, red); bx(s * (w / 2 + .06), belt + .04, hl * .3, .16, .12, .1, dk); bx(s * (w / 2 - .0), belt - .16, -.1, .02, .035, .2, tr); });
-  bx(0, hood - .28, hl - .04, w * .42, .12, .08, dk);
+  [1, -1].forEach(function (s) { bx(s * (w / 2 - .27), hood - .25, hl - .06, .36, .15, .1, wh); bx(s * (w / 2 - .22), belt - .22, -hl + .05, .26, .18, .1, red); bx(s * (w / 2 + .0), belt + .05, hl * .3, .1, .035, .05, dk); bx(s * (w / 2 + .1), belt + .03, hl * .3, .17, .13, .09, P); bx(s * (w / 2 + .1), belt + .045, hl * .3 - .05, .14, .1, .015, lin('#9fb4c2')); bx(s * (w / 2 - .0), belt - .16, -.1, .02, .035, .2, tr); });
+  bx(0, hood - .3, hl - .04, w * .46, .15, .08, dk); [0, 1, 2].forEach(function (i) { bx(0, hood - .28 + i * .042, hl + .003, w * .43, .012, .012, lin('#a9b0b5')); }); [[hl + .034, .44, 1], [-hl - .034, .5, -1]].forEach(function (q) { bx(-q[2] * .225, q[1], q[0], .045, .13, .006, lin('#1f4fa0')); bx(0, q[1] - .012, q[0] - q[2] * .022, .54, .154, .03, dk); });
   if (type === 'furgo') {
     extr([[-hl + .04, belt - .02], [hl * .52, belt - .02], [hl * .3, K.h - .08], [hl * .24, K.h, hl * .1, K.h], [-hl + .2, K.h], [-hl + .06, K.h, -hl + .05, K.h - .12]], w - .06, .07, P);
     extr([[hl * .06, belt + .08], [hl * .5, belt + .08], [hl * .3, K.h - .2], [hl * .06, K.h - .2]], w - .02, 0, gl); bx(0, belt + .1, -hl + .05, w - .4, .6, .06, gl);
@@ -52,6 +52,10 @@ A.init = function (scene) {
   A.scene = scene; var face = function (k) { return canvas(64, 64, function (g) { var q = g.createLinearGradient(0, 0, 0, 64); if (k === 'u') { g.fillStyle = '#6f9cc8'; } else if (k === 'd') g.fillStyle = '#57534e'; else { q.addColorStop(0, '#6f9cc8'); q.addColorStop(.47, '#dfe7ea'); q.addColorStop(.5, '#8b8377'); q.addColorStop(1, '#57534e'); g.fillStyle = q; } g.fillRect(0, 0, 64, 64); if (k === 's') for (var i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#b8ab98' : '#8e8a84'; g.fillRect(i * 10, 20 + (i * 7) % 9, 7, 14); } }); };
   A.env = new T.CubeTexture([face('s'), face('s'), face('u'), face('d'), face('s'), face('s')]); A.env.encoding = T.sRGBEncoding; A.env.needsUpdate = true;
   A.carMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x666666, envMap: A.env, combine: T.MixOperation, reflectivity: .2 });
+  A.carMat.onBeforeCompile = function (s) {
+    s.uniforms.skT = W.skyU.top; s.uniforms.skH = W.skyU.hor; s.uniforms.sD = W.skyU.sun; s.uniforms.sC = W.skyU.sunC;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 skT,skH,sD,sC;').replace('#include <envmap_fragment>', '#include <envmap_fragment>\nvec3 Vv=normalize(vViewPosition),Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz;vec3 ck=mix(skH,skT,clamp(Rw.y*1.5,0.,1.));ck=mix(skH*.3,ck,smoothstep(-.1,.08,Rw.y));float os=smoothstep(.0,.03,dot(diffuseColor.rgb,vec3(.33))),fr=pow(1.-clamp(dot(normal,Vv),0.,1.),4.);outgoingLight=mix(outgoingLight,ck,(.03+.4*fr)*(.45+.55*os))+sC*pow(max(dot(Rw,sD),0.),180.)*.8;');
+  };
   // ruedas: una sola malla instanciada para todos los coches
   var B = new Buf(), m = new T.Matrix4().makeRotationZ(Math.PI / 2); B.add(new T.CylinderGeometry(1, 1, .72, 18), m, lin('#17181a')); B.add(new T.CylinderGeometry(.6, .6, .76, 10), m, lin('#b9c0c5')); B.add(new T.BoxGeometry(.8, 1.05, .18), new T.Matrix4(), lin('#7a8288')); B.add(new T.BoxGeometry(.8, .18, 1.05), new T.Matrix4(), lin('#7a8288'));
   A.wheels = new T.InstancedMesh(B.geo(), new T.MeshLambertMaterial({ vertexColors: true }), 200); A.wheels.frustumCulled = false; A.wheels.castShadow = true; scene.add(A.wheels);
@@ -67,24 +71,72 @@ A.init = function (scene) {
 var PN = 88, pedData = [];
 function initPeds(scene) {
   var pos = [], nor = [], part = [], mat = [], idx = [], m = new T.Matrix4();
-  function add(g, x, y, z, pt, mt, sx, sy, sz) { m.makeScale(sx || 1, sy || 1, sz || 1); m.setPosition(x, y, z); var P = g.attributes.position, N = g.attributes.normal, b = pos.length / 3, v = new T.Vector3(), i, nm = new T.Matrix3().getNormalMatrix(m); for (i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); mat.push(mt); } for (i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); }
-  var sph = new T.SphereGeometry(1, 10, 8), leg = new T.CylinderGeometry(.085, .06, .78, 7), arm = new T.CylinderGeometry(.052, .042, .58, 6), tor = new T.CylinderGeometry(.205, .155, .52, 10), neck = new T.CylinderGeometry(.055, .06, .12, 7);
+  // parte: 0 cuerpo, 1-2 piernas, 3-4 brazos. Material: 0 piel, 1 camiseta, 2 pantalón, 3 pelo (3 + peinado/20), 4 negro, 5 suela, 6 blanco del ojo, 7 cinturón, 8 remate, 9 cejas, 10 zapato, 11 boca, 12 gafas
+  function add(g, x, y, z, pt, mt, sx, sy, sz, f) { m.makeScale(sx || 1, sy || 1, sz || 1); m.setPosition(x, y, z); var P = g.attributes.position, N = g.attributes.normal, b = pos.length / 3, v = new T.Vector3(), i, nm = new T.Matrix3().getNormalMatrix(m); for (i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); if (f) f(v); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); mat.push(mt); } for (i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); }
+  var sph = new T.SphereGeometry(1, 9, 7), cab = new T.SphereGeometry(1, 14, 11), cap = new T.SphereGeometry(1, 12, 9), chi = new T.SphereGeometry(1, 6, 4);
   function lat(pts, n) { return new T.LatheGeometry(pts.map(function (p) { return new T.Vector2(p[0], p[1]); }), n || 14); }
-  add(sph, 0, 1.61, .012, 0, 0, .092, .125, .108); add(sph, 0, 1.545, .035, 0, 0, .066, .062, .07); add(sph, 0, 1.6, .118, 0, 0, .014, .024, .018);[-1, 1].forEach(function (s) { add(sph, s * .094, 1.6, 0, 0, 0, .014, .03, .02); add(sph, s * .036, 1.628, .104, 0, 4, .011, .008, .008); });
-  add(sph, 0, 1.655, -.016, 0, 3, .102, .1, .112); add(sph, 0, 1.6, -.045, 0, 3, .096, .09, .078); add(lat([[.052, 1.42], [.047, 1.5], [.05, 1.55]], 10), 0, 0, 0, 0, 0);
-  add(lat([[.001, .9], [.15, .9], [.156, .97], [.146, 1.08], [.158, 1.2], [.178, 1.32], [.172, 1.39], [.12, 1.435], [.058, 1.45], [.05, 1.445]], 16), 0, 0, 0, 0, 1, 1, 1, .64);
-  add(lat([[.001, .8], [.1, .8], [.15, .86], [.152, .95]], 14), 0, 0, 0, 0, 2, 1, 1, .68);
-  [-1, 1].forEach(function (s, i) { add(lat([[.05, .09], [.054, .3], [.064, .48], [.08, .68], [.088, .86], [.06, .92]], 10), s * .08, 0, 0, 1 + i, 2, 1, 1, 1.06); add(sph, s * .082, .055, .045, 1 + i, 4, .048, .05, .125); add(sph, s * .082, .02, .045, 1 + i, 3, .052, .022, .132); add(sph, s * .188, 1.345, 0, 3 + i, 1, .062, .07, .066); add(lat([[.05, 1.12], [.057, 1.13], [.058, 1.25], [.056, 1.36]], 10), s * .206, 0, 0, 3 + i, 1); add(lat([[.024, .82], [.033, .95], [.038, 1.06], [.043, 1.2]], 8), s * .21, 0, 0, 3 + i, 0); add(sph, s * .212, .775, .008, 3 + i, 0, .027, .055, .038); });
-  var g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('part', new T.Float32BufferAttribute(part, 1)); g.setAttribute('mt', new T.Float32BufferAttribute(mat, 1)); g.setIndex(idx);
-  g.setAttribute('iB', new T.InstancedBufferAttribute(new Float32Array(PN), 1)); ['iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (n) { g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(PN * 3), 3)); });
+  function pelo(s) { return 3 + s / 20; }
+  // cabeza de una pieza, con mandíbula; orejas, ojos con brillo, cejas y boca
+  add(cab, 0, 1.61, .012, 0, 0, .092, .125, .108, function (v) { var t = clamp((1.6 - v.y) / .11, 0, 1); v.x *= 1 - .2 * t; v.z += .016 * t * (v.z > 0 ? 1 : .2); });
+  add(sph, 0, 1.598, .118, 0, 0, .0135, .024, .018); add(sph, 0, 1.548, .1095, 0, 11, .023, .0042, .007);
+  [-1, 1].forEach(function (s) { add(sph, s * .092, 1.602, -.002, 0, 0, .013, .029, .019); add(sph, s * .036, 1.628, .1005, 0, 6, .0155, .0098, .0085); add(chi, s * .0355, 1.6278, .1075, 0, 4, .0074, .0078, .0042); add(chi, s * .0355 + .0024, 1.6306, .1116, 0, 6, .0021, .0021, .0012); add(sph, s * .037, 1.6485, .1005, 0, 9, .0195, .0042, .0085); });
+  var gaf = new T.TorusGeometry(.0235, .0031, 3, 12); [-1, 1].forEach(function (s) { add(gaf, s * .037, 1.627, .1185, 0, 12); add(new T.BoxGeometry(.004, .005, .11), s * .086, 1.63, .062, 0, 12); }); add(new T.BoxGeometry(.022, .004, .004), 0, 1.63, .121, 0, 12);
+  // peinados: 0 corto, 1 con flequillo, 2 media melena, 3 coleta, 4 rizado, 5 rapado
+  function gorro(v) { if (v.z > .02 && v.y < 1.668) v.z = Math.max(.02, v.z - .05); }
+  // base común de los peinados 0 a 3 (código 3,4)
+  add(cap, 0, 1.655, -.016, 0, 3.4, .102, .1, .112, gorro); add(sph, 0, 1.6, -.045, 0, 3.4, .096, .094, .078);
+  add(sph, -.022, 1.727, .05, 0, pelo(1), .082, .034, .07); add(sph, .052, 1.715, .052, 0, pelo(1), .045, .028, .058);
+  add(sph, 0, 1.56, -.062, 0, pelo(2), .108, .15, .062); [-1, 1].forEach(function (s) { add(sph, s * .088, 1.565, -.012, 0, pelo(2), .026, .115, .05); }); add(sph, .03, 1.712, .048, 0, pelo(2), .07, .03, .062);
+  add(sph, 0, 1.69, -.128, 0, pelo(3), .03, .03, .03); add(sph, 0, 1.6, -.158, 0, pelo(3), .032, .1, .034);
+  for (var q = 0; q < 16; q++) { var ty = 1 - (q + .5) / 16 * 1.35, tr = Math.sqrt(1 - ty * ty), ta = q * 2.4; if (Math.sin(ta) * tr > .62 && ty < .45) continue; add(chi, Math.cos(ta) * tr * .096, 1.65 + ty * .092, -.014 + Math.sin(ta) * tr * .1, 0, pelo(4), .042, .038, .042); } add(sph, 0, 1.648, -.022, 0, pelo(4), .098, .098, .104);
+  add(cap, 0, 1.648, -.008, 0, pelo(5), .0965, .096, .109, gorro);
+  // cuello, torso, cuello de camiseta, cinturón y cadera
+  add(lat([[.056, 1.4], [.047, 1.5], [.05, 1.55]], 12), 0, 0, 0, 0, 0);
+  add(lat([[.001, .915], [.151, .915], [.155, .97], [.147, 1.08], [.158, 1.2], [.177, 1.31], [.173, 1.385], [.13, 1.43], [.066, 1.452], [.05, 1.446]], 16), 0, 0, 0, 0, 1, 1, 1, .66);
+  add(lat([[.062, 1.438], [.071, 1.447], [.066, 1.459], [.055, 1.455]], 12), 0, 0, 0, 0, 8, 1, 1, .84);
+  add(lat([[.15, .9], [.1595, .903], [.1595, .936], [.15, .94]], 16), 0, 0, 0, 0, 7, 1, 1, .69); add(new T.BoxGeometry(.04, .03, .012), 0, .919, .11, 0, 8);
+  add(lat([[.001, .79], [.1, .8], [.146, .85], [.154, .915]], 14), 0, 0, 0, 0, 2, 1, 1, .69);
+  [-1, 1].forEach(function (s, i) {
+    add(lat([[.054, .085], [.059, .1], [.055, .3], [.064, .42], [.066, .5], [.072, .58], [.082, .7], [.088, .85], [.062, .92]], 10), s * .078, 0, 0, 1 + i, 2, 1, 1, 1.06);
+    add(sph, s * .081, .062, .04, 1 + i, 10, .05, .05, .125); add(sph, s * .081, .022, .045, 1 + i, 5, .0545, .024, .136, function (v) { v.y = clamp(v.y, .004, .036); });
+    add(sph, s * .17, 1.345, 0, 3 + i, 1, .063, .062, .062); add(lat([[.046, 1.135], [.052, 1.138], [.056, 1.25], [.056, 1.36]], 10), s * .193, 0, 0, 3 + i, 1); add(lat([[.046, 1.13], [.0545, 1.131], [.0548, 1.15], [.05, 1.153]], 10), s * .193, 0, 0, 3 + i, 8);
+    add(lat([[.024, .82], [.0325, .93], [.038, 1.02], [.037, 1.08], [.041, 1.2]], 8), s * .196, 0, 0, 3 + i, 0); add(sph, s * .198, .785, .006, 3 + i, 0, .024, .045, .034); add(sph, s * .198, .745, .012, 3 + i, 0, .019, .036, .026); add(chi, s * .176, .785, .026, 3 + i, 0, .011, .03, .013);
+  });
+  var g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  var pm = []; for (q = 0; q < part.length; q++) pm.push(part[q], mat[q]); g.setAttribute('pm', new T.Float32BufferAttribute(pm, 2)); g.setIndex(idx);
+  g.setAttribute('iB', new T.InstancedBufferAttribute(new Float32Array(PN), 1)); ['iA', 'iSh', 'iPa', 'iSk', 'iHa', 'iC'].forEach(function (n) { g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(PN * 3), 3)); });
+  // iC: peinado, gafas + 2 si puede mover la cabeza, color del zapato
+  var U = A.pedU = { uT: { value: 0 }, uR: { value: new T.Color(0, 0, 0) } };
+  var DEC = '#include <common>\nattribute vec2 pm;attribute float iB;attribute vec3 iA,iSh,iPa,iSk,iHa,iC;uniform float uT;vec3 rx(vec3 p,float a,float y){p.y-=y;float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);p.y+=y;return p;}vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);return p;}\n';
+  // rodillas y codos doblan al andar; quietos respiran y miran a los lados
+  var ANI = 'float part=pm.x,mt=pm.y;float an=0.,py=0.,aR=iA.z,aL=iA.z,fl=0.;if(iA.z>9.){aL=0.;aR=iA.z-10.;if(aR>9.){aR-=10.;fl=1.;}}bool mano=fl>.5&&part>2.5&&part<3.5&&position.y<.835;float sw=sin(iA.x)*iA.y,cw=cos(iA.x),q0=1.-smoothstep(0.,.06,iA.y);'
+    + 'float sg=part<1.5||(part>3.5)?1.:-1.,jo=0.,jy=0.;if(part>.5&&part<2.5){an=sw*sg;py=.9;jy=.5;jo=(1.-smoothstep(.45,.55,position.y))*(iA.y*(.18+1.15*max(0.,-cw*sg)));}'
+    + 'else if(part>2.5){float ar=part<3.5?aR:aL;an=sw*.8*sg-ar;py=1.36;jy=1.075;jo=-(1.-smoothstep(1.03,1.12,position.y))*(.16+iA.y*(1.05+.3*sg*sw))*(1.-smoothstep(.12,.45,abs(ar)));}'
+    + 'float dob=part>2.5?iB:part<.5?iB*smoothstep(.84,1.06,position.y):0.,br=sin(uT*1.7+iA.x*3.)*q0;float gi=0.;if(part<.5&&position.y>1.47&&iC.y>1.5)gi=q0*smoothstep(1.47,1.55,position.y)*.55*sin(iA.x*5.+floor(uT*.28+iA.x)*2.4)*smoothstep(0.,.12,fract(uT*.28+iA.x))*(1.-smoothstep(.75,.95,fract(uT*.28+iA.x)));\n';
+  var POS = 'vec3 transformed=position;if(mt>2.9&&mt<3.45&&(mt>3.37?iC.x>3.5:abs((mt-3.)*20.-iC.x)>.5)||mt>11.5&&mod(iC.y,2.)<.5)transformed=vec3(0.,1.62,0.);if(part<.5&&position.y>1.)transformed.xz*=1.+.014*br*(1.-smoothstep(1.3,1.45,position.y));transformed=ry(transformed,gi);if(mano)transformed=rx(transformed,.95,.835);transformed=rx(transformed,jo,jy);transformed=rx(transformed,an,py);transformed=rx(transformed,dob,.93);transformed.y+=abs(cw)*iA.y*.05+(part>2.5||position.y>1.2&&part<.5?.004*br:0.);\n';
   var mt = new T.MeshLambertMaterial({ color: 0xffffff });
   mt.onBeforeCompile = function (s) {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part,mt,iB;attribute vec3 iA,iSh,iPa,iSk,iHa;varying vec3 vC;vec3 rx(vec3 p,float a,float y){p.y-=y;float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);p.y+=y;return p;}')
-      .replace('#include <beginnormal_vertex>', 'float an=0.,py=0.;float aR=iA.z,aL=iA.z,fl=0.;if(iA.z>9.){aL=0.;aR=iA.z-10.;if(aR>9.){aR-=10.;fl=1.;}}bool mano=fl>.5&&part>2.5&&part<3.5&&position.y<.835;float sw=sin(iA.x)*iA.y;if(part>.5&&part<1.5){an=sw;py=.9;}else if(part>1.5&&part<2.5){an=-sw;py=.9;}else if(part>2.5&&part<3.5){an=-sw*.8-aR;py=1.36;}else if(part>3.5){an=sw*.8-aL;py=1.36;}vec3 objectNormal=rx(mano?rx(normal,.95,0.):normal,an,0.);float dob=part>2.5?iB:part<.5?iB*smoothstep(.84,1.06,position.y):0.;objectNormal=rx(objectNormal,dob,0.);')
-      .replace('#include <begin_vertex>', 'vec3 transformed=rx(mano?rx(position,.95,.835):position,an,py);transformed=rx(transformed,dob,.93);transformed.y+=abs(cos(iA.x))*iA.y*.05;vC=mt<.5?iSk:mt<1.5?iSh:mt<2.5?iPa:mt<3.5?iHa:vec3(.05,.05,.06);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vC;');
+    s.uniforms.uT = U.uT; s.uniforms.uR = U.uR;
+    s.vertexShader = s.vertexShader.replace('#include <common>', DEC + 'varying vec3 vC;varying float vRi;')
+      .replace('#include <beginnormal_vertex>', ANI + 'vec3 objectNormal=ry(normal,gi);if(mano)objectNormal=rx(objectNormal,.95,0.);objectNormal=rx(rx(rx(objectNormal,jo,0.),an,0.),dob,0.);')
+      // sombra de contacto falsa en cuello, cintura, axilas y entrepierna
+      .replace('#include <begin_vertex>', POS + 'vec3 cz=iC.z<.5?vec3(.025):iC.z<1.5?vec3(.62):iC.z<2.5?vec3(.16,.075,.035):vec3(.5,.06,.05);vC=mt<.5?iSk:mt<1.5?iSh:mt<2.5?iPa:mt<3.45?iHa:mt<4.5?vec3(.015):mt<5.5?vec3(.7,.68,.63):mt<6.5?vec3(.85):mt<7.5?iPa*.28+vec3(.012,.008,.005):mt<8.5?(distance(iSh,iSk)<.03?iSk:iSh*.62+vec3(.02)):mt<9.5?iHa*.7:mt<10.5?cz:mt<11.5?iSk*vec3(.5,.24,.22):vec3(.02);'
+        + 'float ao=1.,yy=position.y,xx=abs(position.x);if(part<.5){float dn=(yy-1.462)/.032,dc=(yy-.9)/.05;ao-=.34*exp(-dn*dn)+.2*exp(-dc*dc)+.3*smoothstep(.12,.17,xx)*smoothstep(1.12,1.24,yy)*(1.-smoothstep(1.3,1.38,yy));}else if(part<2.5)ao-=.34*smoothstep(.66,.84,yy)*(1.-smoothstep(.0,.085,xx))+.1*(1.-smoothstep(.1,.2,yy));else ao-=.3*(1.-smoothstep(.15,.2,xx))*smoothstep(1.,1.2,yy);vC*=ao;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvRi=pow(1.-clamp(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)),0.,1.),3.)*(.35+.65*clamp(objectNormal.y*.6+.5,0.,1.));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC;varying float vRi;uniform vec3 uR;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vC;').replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb+=uR*vRi*(.25+diffuseColor.rgb);\n#include <tonemapping_fragment>');
   };
-  A.pm = new T.InstancedMesh(g, mt, PN); A.pm.frustumCulled = false; A.pm.castShadow = true; scene.add(A.pm);
+  A.pm = new T.InstancedMesh(g, mt, PN); A.pm.frustumCulled = false; A.pm.castShadow = A.pm.receiveShadow = true;
+  // la sombra camina igual que la persona
+  var dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); dm.onBeforeCompile = function (s) { s.uniforms.uT = U.uT; s.vertexShader = s.vertexShader.replace('#include <common>', DEC).replace('#include <begin_vertex>', ANI + POS); }; A.pm.customDepthMaterial = dm;
+  scene.add(A.pm);
+}
+// peinado según quién sea: los que llevan gorro, calva o peluca conservan el suyo de base
+var MANOS = /botella|abanico|manga|baston/;
+function pinta(p) {
+  if (p.hs === undefined) { var r = p.rp = p.rp === undefined ? Math.random() : p.rp; p.hs = p.star || p.spr ? [0, 1, 4, 5][Math.floor(r * 4)] : Math.floor(r * 6); p.ga = !p.star && r * 97 % 1 < .14 ? 1 : 0; p.za = Math.floor(r * 31 % 1 * 4); }
+  if (p === A.peds[0]) { p.hs = 1; p.ga = 0; p.za = 1; }
+  if (p._ac !== p.acc) { p._ac = p.acc; p.cb = !!p.acc && p.acc.some(function (k) { return !MANOS.test(k[0]); }); p.corto = !!p.acc && p.acc.some(function (k) { return k[0] === 'chilaba' || k[0] === 'bata'; }); }
+  return p;
 }
 var SK = ['#e8b48f', '#d39a72', '#b87950', '#8a5636', '#f0c3a3'], HA = ['#2b1d16', '#5a3a22', '#1a1614', '#a87a42', '#8f8a86', '#7a2f1c'], SH = ['#e4572e', '#29335c', '#f3a712', '#a8c686', '#fafafa', '#2e8b9a', '#d66ba0', '#4b5d67', '#7ec4cf', '#c9ada7'], PA = ['#2f3e52', '#d8c9a8', '#4a4a4a', '#6b7f99', '#8c5a3c', '#f0ede4', '#1f6f78'];
 A.newPed = function (o) { o.ph = Math.random() * 6; o.h = o.h || 0; o.y = o.y || 0; o.sp = 0; o.arm = 0; o.fall = 0; var pk = function (a) { return lin(a[Math.floor(Math.random() * a.length)]); }; o.cSh = o.cSh || pk(SH); o.cPa = o.cPa || pk(PA); o.cSk = o.cSk || pk(SK); o.cHa = o.cHa || pk(HA); o.sc = o.sc || .92 + Math.random() * .13; A.peds.push(o); return o; };
@@ -95,10 +147,10 @@ function drawPeds(dt) {
     var p = A.peds[i], st = p.hide && p.seat; if (p.hide && !st || p.ghost) continue; if (st) { p.x = st.x + Math.cos(st.h) * .4 - Math.sin(st.h) * .12; p.z = st.z - Math.sin(st.h) * .4 - Math.cos(st.h) * .12; p.y = st.y - (st.K.off ? .2 : .2); p.h = st.h; p.sp = 0; p.arm = 1.05; }
     p.ph += dt * (2.2 + p.sp * 1.75) * (p.sp > .1 ? 1 : 0); var amp = clamp(p.sp * .22, 0, .95);
     ee.set(p.swim ? 1.25 : -p.fall * 1.5 + (p.vol || 0), p.h, 0, 'YXZ'); qq.setFromEuler(ee); vv.set(p.x, p.y + (p.fall ? .14 * p.fall : 0), p.z); if (p.vol) { ss.set(0, -.9 * p.sc, 0).applyQuaternion(qq); vv.x += ss.x; vv.y += ss.y + .9 * p.sc; vv.z += ss.z; } mm.compose(vv, qq, ss.set(p.sc, p.sc, p.sc)); A.pm.setMatrixAt(n, mm); if (p.acc) accDraw(p);
-    a.iA.setXYZ(n, p.swim ? performance.now() * .006 : p.ph, p.swim ? .7 : amp, p.arm + (p.swim ? 1.8 : 0)); a.iB.setX(n, p.dob || 0); a.iSh.setXYZ(n, p.cSh.r, p.cSh.g, p.cSh.b); a.iPa.setXYZ(n, p.cPa.r, p.cPa.g, p.cPa.b); a.iSk.setXYZ(n, p.cSk.r, p.cSk.g, p.cSk.b); a.iHa.setXYZ(n, p.cHa.r, p.cHa.g, p.cHa.b);
-    p.slot = n++;
+    a.iA.setXYZ(n, p.swim ? performance.now() * .006 : p.ph, p.swim ? .7 : p.corto ? amp * .42 : amp, p.arm + (p.swim ? 1.8 : 0)); a.iB.setX(n, p.dob || 0); a.iSh.setXYZ(n, p.cSh.r, p.cSh.g, p.cSh.b); a.iPa.setXYZ(n, p.cPa.r, p.cPa.g, p.cPa.b); a.iSk.setXYZ(n, p.cSk.r, p.cSk.g, p.cSk.b); a.iHa.setXYZ(n, p.cHa.r, p.cHa.g, p.cHa.b);
+    pinta(p); a.iC.setXYZ(n, p.cb ? 0 : p.hs, (p.cb ? 0 : p.ga) + (p.cb || p.hold > 0 || p.dob ? 0 : 2), p.za); p.slot = n++;
   }
-  accEnd(); A.pm.count = n; A.pm.instanceMatrix.needsUpdate = true; ['iB', 'iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (k) { a[k].needsUpdate = true; });
+  accEnd(); A.pm.count = n; A.pm.instanceMatrix.needsUpdate = true; A.carMat.reflectivity = .2 * (1 - .8 * (W.night || 0)); A.pedU.uT.value = (A.pedU.uT.value + dt) % 7200; A.pedU.uR.value.copy(W.skyU.hor.value).lerp(W.skyU.sunC.value, .35).multiplyScalar(.55); ['iB', 'iA', 'iSh', 'iPa', 'iSk', 'iHa', 'iC'].forEach(function (k) { a[k].needsUpdate = true; });
 }
 
 // ---------- ambiente del Arena: parejas, drags, gente bailando ----------
@@ -177,7 +229,7 @@ A.club = function (dt, x, z, weak) {
 A.newCar = function (type, x, z, h, paint) {
   var K = TYPES[type]; paint = paint || (type === 'patrulla' ? '#f4f6f8' : PAINT[Math.floor(Math.random() * PAINT.length)]);
   var c = { type: type, K: K, x: x, z: z, y: 0, h: h, vx: 0, vz: 0, st: 0, spin: 0, roll: 0, pitch: 0, hp: 100, paint: paint, mode: 'idle', wr: 0, thr: 0, brk: 0 };
-  c.m = new T.Mesh(carGeometry(type, paint), A.carMat); c.m.castShadow = true; c.m.receiveShadow = false; A.scene.add(c.m); A.cars.push(c); return c;
+  c.m = new T.Mesh(carGeometry(type, paint), A.carMat); c.m.castShadow = true; c.m.receiveShadow = true; A.scene.add(c.m); A.cars.push(c); return c;
 };
 A.delCar = function (c) { A.scene.remove(c.m); var i = A.cars.indexOf(c); if (i >= 0) A.cars.splice(i, 1); c.dead = true; };
 A.speed = function (c) { return c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h); };

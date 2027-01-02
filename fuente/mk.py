@@ -395,3 +395,45 @@ P('site/js/actors.js',[
   set('juanvi', parts([[bola(.03, .042, .062), -.094, 1.612, -.022, '#f7f7f4'], [bola(.03, .042, .062), .094, 1.612, -.022, '#f7f7f4'], [bola(.086, .04, .034), 0, 1.6, -.096, '#f7f7f4'], [bola(.024, .008, .012), -.036, 1.654, .106, '#f7f7f4'], [bola(.024, .008, .012), .036, 1.654, .106, '#f7f7f4'], [new T.CylinderGeometry(.117, .119, .04, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#d8283a'], [new T.CylinderGeometry(.1192, .1198, .011, 26, 1, true).scale(.92, 1, 1.03), 0, 1.69, .004, '#ffffff'], [bola(.018, .018, .014), 0, 1.688, -.124, '#d8283a'], [new T.BoxGeometry(.018, .075, .008), -.016, 1.645, -.13, '#d8283a'], [new T.BoxGeometry(.018, .065, .008), .016, 1.65, -.13, '#d8283a']]));
   // barba con bigote y patillas;"""),
 ])
+
+# ===== vigesimoprimera versión: issues 1, 2 y 3 (dirección suave, personajes articulados y luz) =====
+s=open('site/js/actors.js').read();a=s.index("function initPeds(scene) {");b=s.index("var SK = ['#e8b48f'");s=s[:a]+open('personas.js').read()+s[b:];open('site/js/actors.js','w').write(s)
+P('site/js/actors.js',[
+ ("    p.slot = n++;\n","    pinta(p); a.iC.setXYZ(n, p.cb ? 0 : p.hs, (p.cb ? 0 : p.ga) + (p.cb || p.hold > 0 || p.dob ? 0 : 2), p.za); p.slot = n++;\n"),
+ ("p.swim ? .7 : amp, p.arm","p.swim ? .7 : p.corto ? amp * .42 : amp, p.arm"),
+ ("['iB', 'iA', 'iSh', 'iPa', 'iSk', 'iHa'].forEach(function (k) { a[k].needsUpdate","A.carMat.reflectivity = .2 * (1 - .8 * (W.night || 0)); A.pedU.uT.value = (A.pedU.uT.value + dt) % 7200; A.pedU.uR.value.copy(W.skyU.hor.value).lerp(W.skyU.sunC.value, .35).multiplyScalar(.55); ['iB', 'iA', 'iSh', 'iPa', 'iSk', 'iHa', 'iC'].forEach(function (k) { a[k].needsUpdate"),
+ # coches: reciben sombra y reflejan el cielo
+ ("c.m.receiveShadow = false;","c.m.receiveShadow = true;"),
+ ("reflectivity: .2 });\n","""reflectivity: .2 });
+  A.carMat.onBeforeCompile = function (s) {
+    s.uniforms.skT = W.skyU.top; s.uniforms.skH = W.skyU.hor; s.uniforms.sD = W.skyU.sun; s.uniforms.sC = W.skyU.sunC;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\\nuniform vec3 skT,skH,sD,sC;').replace('#include <envmap_fragment>', '#include <envmap_fragment>\\nvec3 Vv=normalize(vViewPosition),Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz;vec3 ck=mix(skH,skT,clamp(Rw.y*1.5,0.,1.));ck=mix(skH*.3,ck,smoothstep(-.1,.08,Rw.y));float os=smoothstep(.0,.03,dot(diffuseColor.rgb,vec3(.33))),fr=pow(1.-clamp(dot(normal,Vv),0.,1.),4.);outgoingLight=mix(outgoingLight,ck,(.03+.4*fr)*(.45+.55*os))+sC*pow(max(dot(Rw,sD),0.),180.)*.8;');
+  };
+"""),
+ # retrovisores con brazo y espejo, rejilla con lamas y matrícula en blanco con su banda azul
+ ("bx(s * (w / 2 + .06), belt + .04, hl * .3, .16, .12, .1, dk);","bx(s * (w / 2 + .0), belt + .05, hl * .3, .1, .035, .05, dk); bx(s * (w / 2 + .1), belt + .03, hl * .3, .17, .13, .09, P); bx(s * (w / 2 + .1), belt + .045, hl * .3 - .05, .14, .1, .015, lin('#9fb4c2'));"),
+ ("  bx(0, hood - .28, hl - .04, w * .42, .12, .08, dk);\n","  bx(0, hood - .3, hl - .04, w * .46, .15, .08, dk); [0, 1, 2].forEach(function (i) { bx(0, hood - .28 + i * .042, hl + .003, w * .43, .012, .012, lin('#a9b0b5')); }); [[hl + .034, .44, 1], [-hl - .034, .5, -1]].forEach(function (q) { bx(-q[2] * .225, q[1], q[0], .045, .13, .006, lin('#1f4fa0')); bx(0, q[1] - .012, q[0] - q[2] * .022, .54, .154, .03, dk); });\n"),
+])
+P('site/js/game.js',[
+ # dirección progresiva: el teclado gira poco a poco y cuanto más corres, menos ángulo
+ ("  if (c) { var steer = (K.a || K.arrowleft ? 1 : 0) - (K.d || K.arrowright ? 1 : 0) - joy.x,","  if (c) { var steer = volante(c, dt, (K.a || K.arrowleft ? 1 : 0) - (K.d || K.arrowright ? 1 : 0), -joy.x, K[' '] || btn.hand),"),
+ ("// ---------- patrullas ----------","""// ---------- volante ----------
+function volante(c, dt, tec, pal, freno) {
+  if (c.vt === undefined) c.vt = 0; var v = Math.abs(A.speed(c)), x;
+  if (tec) { if (c.vt * tec < 0) c.vt += tec * 6 * dt; c.vt = clamp(c.vt + tec * lerp(3.1, 2.1, clamp(v / 25, 0, 1)) * dt, -1, 1); } else c.vt -= clamp(c.vt, -5 * dt, 5 * dt);
+  x = tec ? (c.vt < 0 ? -1 : 1) * Math.pow(Math.abs(c.vt), 1.2) : c.vt; if (Math.abs(pal) > .02) x = (pal < 0 ? -1 : 1) * Math.pow(Math.min(1, Math.abs(pal)), 1.5);
+  // ángulo que aguantan las ruedas a esa velocidad, frente al que pediría A.drive
+  var tope = Math.min(.6, Math.atan((freno ? 26 : 18) * c.K.wb * 2 / Math.max(1, v * v))); return clamp(x, -1, 1) * Math.min(1, tope / lerp(.62, .13, clamp(v / 38, 0, 1)));
+}
+// ---------- patrullas ----------"""),
+])
+P('site/js/world.js',[
+ # sombra anclada a la rejilla del mapa de sombras para que no tiemble al andar
+ ("W.sun.color.copy(sc); W.sun.intensity = si; W.sun.position.set(focus.x + s.x * 200, s.y * 200 + 2, focus.z + s.z * 200); W.sun.target.position.set(focus.x, 0, focus.z);","W.sun.color.copy(sc); W.sun.intensity = si; var hl = Math.hypot(s.x, s.z) || 1, rx = s.z / hl, rz = -s.x / hl, ux = -s.y * s.x / hl, uz = -s.y * s.z / hl, tx = 156 / W.sun.shadow.mapSize.x, pa = Math.round((focus.x * rx + focus.z * rz) / tx) * tx, pb = Math.round((focus.x * ux + focus.z * uz) / tx) * tx, fx = rx * pa + ux * pb / (s.y * s.y), fz = rz * pa + uz * pb / (s.y * s.y); W.sun.position.set(fx + s.x * 200, s.y * 200, fz + s.z * 200); W.sun.target.position.set(fx, 0, fz);"),
+ # viento en árboles, palmeras y matas
+ ("  M.veg.onBeforeCompile = function (s) { s.fragmentShader","  function viento(s, f) { s.uniforms.vt = W.seaU.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\\nuniform float vt;').replace('#include <begin_vertex>', '#include <begin_vertex>\\n#ifdef USE_INSTANCING\\nfloat vh=max(0.,position.y),vp=instanceMatrix[3].x*.13+instanceMatrix[3].z*.09,vk=' + f + ';transformed.xz+=vec2(sin(vt*1.15+vp)+.4*sin(vt*2.7+vp*2.),cos(vt*.9+vp))*vk;transformed.y+=sin(vt*2.3+vp+position.x*1.7+position.z*1.3)*vk*.35*min(1.,length(position.xz));\\n#endif\\n'); }\n  M.veg.onBeforeCompile = function (s) { viento(s, 'min(.11,vh*vh*.0035+vh*.014)'); s.fragmentShader"),
+ # suelo: grano muy fino que se apaga con la distancia
+ ("float dn=texture2D(dt,vW*.31).r*texture2D(dt,vW*.043+.3).r*1.78;diffuseColor.rgb*=mix(1.,dn,' + amp + ');","float dn=texture2D(dt,vW*.31).r*texture2D(dt,vW*.043+.3).r*1.78;diffuseColor.rgb*=mix(1.,dn,' + amp + ');float dz=1./gl_FragCoord.w,dk=1.-smoothstep(5.,26.,dz);if(dk>0.){float g1=texture2D(dt,vW*1.37+.17).r,g2=texture2D(dt,vW.yx*3.1).r;diffuseColor.rgb*=1.+dk*' + amp + '*((g1-.74)*.75+(g2-.74)*.5);}"),
+ # fachadas: relieve leve a partir de la claridad de su propia textura
+ ("vec3 V3=normalize(vP-cameraPosition),N3=normalize(vN2)","float zz=1./gl_FragCoord.w,bk=(1.-smoothstep(14.,55.,zz))*(1.-gs);if(bk>0.){float lu=dot(tx.rgb,vec3(.3,.6,.1));vec3 px=dFdx(vP),py=dFdy(vP),bn=normalize(vN2),r1=cross(py,bn),r2=cross(bn,px);float de=dot(px,r1);vec3 gr=sign(de)*(dFdx(lu)*r1+dFdy(lu)*r2)*.03;vec3 pn=normalize(max(abs(de),1e-6)*bn-gr);outgoingLight*=clamp(1.+(dot(pn,sD)-dot(bn,sD))*1.1*bk,.72,1.3);}vec3 V3=normalize(vP-cameraPosition),N3=normalize(vN2)"),
+])
